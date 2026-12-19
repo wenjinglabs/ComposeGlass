@@ -55,6 +55,7 @@ fun PlaygroundPage(
     onFallbackChange: (Boolean) -> Unit,
 ) {
     val ink = palette.ink
+    val baseStyle = cn.songxukeji.glass.GlassTheme.style
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -68,7 +69,6 @@ fun PlaygroundPage(
             backdrop = backdrop,
             title = "Playground",
             subtitle = "实时调参 · 预设 / 调色板 / 光学参数",
-            forceFallback = forceFallback,
         )
 
         // Live preview
@@ -123,10 +123,9 @@ fun PlaygroundPage(
         GlassPanel(
             backdrop = backdrop,
             modifier = Modifier.fillMaxWidth(),
-            style = style.copy(cornerRadius = 26.dp),
+            style = baseStyle.copy(cornerRadius = 26.dp),
             palette = palette,
             shape = RoundedCornerShape(26.dp),
-            forceFallback = forceFallback,
         ) {
             Text("预设 Preset", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
@@ -140,7 +139,6 @@ fun PlaygroundPage(
                         text = entry.name,
                         palette = palette,
                         style = GlassStyle.Regular,
-                        forceFallback = forceFallback,
                         selected = entry.style == style,
                         onClick = { onStyleChange(entry.style) },
                     )
@@ -173,10 +171,9 @@ fun PlaygroundPage(
         GlassPanel(
             backdrop = backdrop,
             modifier = Modifier.fillMaxWidth(),
-            style = style.copy(cornerRadius = 26.dp),
+            style = baseStyle.copy(cornerRadius = 26.dp),
             palette = palette,
             shape = RoundedCornerShape(26.dp),
-            forceFallback = forceFallback,
         ) {
             Text("光学参数 Optics", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             ParamSlider("frostRadius", style.frostRadius.value, 0f..40f, "%.0f dp") {
@@ -218,7 +215,6 @@ fun PlaygroundPage(
                 backdrop = backdrop,
                 text = "重置为 Regular",
                 palette = palette,
-                forceFallback = forceFallback,
                 onClick = {
                     onStyleChange(GlassStyle.Regular)
                     onFallbackChange(false)

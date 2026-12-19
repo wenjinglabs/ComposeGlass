@@ -52,7 +52,7 @@ fun GalleryApp() {
     var forceFallback by remember { mutableStateOf(false) }
     val palette = PaletteEntries[paletteIndex].palette
 
-    GlassTheme(palette = palette, style = style) {
+    GlassTheme(palette = palette, style = GlassStyle.Regular) {
         Box(Modifier.fillMaxSize()) {
             GalleryBackground(
                 modifier = Modifier
@@ -63,14 +63,14 @@ fun GalleryApp() {
             when (page) {
                 GalleryPage.Home -> HomePage(
                     backdrop = backdrop,
-                    forceFallback = forceFallback,
+                    forceFallback = false,
                     onOpenPalettes = { page = GalleryPage.Palettes },
                     onOpenPlayground = { page = GalleryPage.Playground },
                 )
 
                 GalleryPage.Palettes -> PalettePage(
                     backdrop = backdrop,
-                    forceFallback = forceFallback,
+                    forceFallback = false,
                     selectedIndex = paletteIndex,
                     onSelect = { paletteIndex = it },
                 )
@@ -87,7 +87,7 @@ fun GalleryApp() {
 
                 GalleryPage.Usage -> UsagePage(
                     backdrop = backdrop,
-                    forceFallback = forceFallback,
+                    forceFallback = false,
                 )
             }
 
@@ -95,7 +95,7 @@ fun GalleryApp() {
                 backdrop = backdrop,
                 palette = palette,
                 current = page,
-                forceFallback = forceFallback,
+                forceFallback = false,
                 onSelect = { page = it },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
