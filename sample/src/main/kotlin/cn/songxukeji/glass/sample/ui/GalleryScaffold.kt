@@ -61,10 +61,10 @@ import cn.songxukeji.glass.sample.ui.tideglass.TideglassScene
 import cn.songxukeji.glass.seaGlass
 
 enum class GalleryPage(val title: String, val glyph: Glyph) {
-    Home("Home", Glyph.Home),
-    Palettes("Palettes", Glyph.Palettes),
-    Playground("Playground", Glyph.Playground),
-    Usage("Usage", Glyph.Usage),
+    Home("首页", Glyph.Home),
+    Palettes("调色板", Glyph.Palettes),
+    Playground("调参", Glyph.Playground),
+    Usage("用法", Glyph.Usage),
 }
 
 @Composable

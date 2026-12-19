@@ -77,13 +77,13 @@ fun UsagePage(
     ) {
         PageHeader(
             backdrop = backdrop,
-            title = "Usage",
+            title = "用法示例",
             subtitle = "用 Modifier.seaGlass 组合出的常见形态",
             forceFallback = forceFallback,
         )
 
         // 1. Cards
-        SectionLabel("卡片 Cards")
+        SectionLabel("卡片")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GlassPanel(
                 backdrop = backdrop,
@@ -93,7 +93,7 @@ fun UsagePage(
                 shape = RoundedCornerShape(24.dp),
                 forceFallback = forceFallback,
             ) {
-                Text("Regular", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("标准", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
                 Text("Modifier.seaGlass(...)", color = ink.copy(alpha = 0.72f), fontSize = 11.sp)
             }
@@ -105,14 +105,14 @@ fun UsagePage(
                 shape = RoundedCornerShape(24.dp),
                 forceFallback = forceFallback,
             ) {
-                Text("Thick", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("厚实", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
                 Text("高染色 · 强颗粒", color = ink.copy(alpha = 0.72f), fontSize = 11.sp)
             }
         }
 
         // 2. Pills & chips
-        SectionLabel("胶囊与标签 Pills & Chips")
+        SectionLabel("胶囊与标签")
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -131,7 +131,7 @@ fun UsagePage(
         }
 
         // 3. Buttons
-        SectionLabel("按钮 Buttons")
+        SectionLabel("按钮")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             GlassBox(
                 backdrop = backdrop,
@@ -142,7 +142,7 @@ fun UsagePage(
                 onClick = {},
             ) {
                 Text(
-                    "Continue",
+                    "继续",
                     color = ink,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
@@ -164,7 +164,7 @@ fun UsagePage(
         }
 
         // 4. Search bar
-        SectionLabel("搜索栏 Search bar")
+        SectionLabel("搜索栏")
         GlassBox(
             backdrop = backdrop,
             modifier = Modifier.fillMaxWidth(),
@@ -180,12 +180,12 @@ fun UsagePage(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 GlyphIcon(Glyph.Search, ink.copy(alpha = 0.8f), size = 18.dp)
-                Text("Search sea glass…", color = ink.copy(alpha = 0.66f), fontSize = 14.sp)
+                Text("搜索海盐玻璃…", color = ink.copy(alpha = 0.66f), fontSize = 14.sp)
             }
         }
 
         // 5. List items
-        SectionLabel("列表项 List items")
+        SectionLabel("列表项")
         GlassPanel(
             backdrop = backdrop,
             modifier = Modifier.fillMaxWidth(),
@@ -196,9 +196,9 @@ fun UsagePage(
             padding = androidx.compose.foundation.layout.PaddingValues(0.dp),
         ) {
             val items = listOf(
-                Triple(PaletteEntries[0], "Seafoam Mint", "Regular · frost 18dp"),
-                Triple(PaletteEntries[1], "Cobalt Tide", "Thick · frost 10dp"),
-                Triple(PaletteEntries[5], "Kelp Forest", "Clear · dispersion on"),
+                Triple(PaletteEntries[0], "海沫薄荷", "标准 · 磨砂 18dp"),
+                Triple(PaletteEntries[1], "钴潮", "厚实 · 磨砂 10dp"),
+                Triple(PaletteEntries[5], "海藻森林", "通透 · 开启色散"),
             )
             items.forEachIndexed { index, (entry, title, subtitle) ->
                 val p = entry.palette
@@ -234,7 +234,7 @@ fun UsagePage(
         }
 
         // 6. Floating tab bar
-        SectionLabel("悬浮 Tab 栏 Tab bar")
+        SectionLabel("悬浮标签栏")
         GlassBox(
             backdrop = backdrop,
             modifier = Modifier.fillMaxWidth(),
@@ -244,7 +244,7 @@ fun UsagePage(
             forceFallback = forceFallback,
         ) {
             Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf("Tide" to Glyph.Home, "Shells" to Glyph.Palettes, "Optics" to Glyph.Playground)
+                listOf("潮汐" to Glyph.Home, "贝壳" to Glyph.Palettes, "光学" to Glyph.Playground)
                     .forEachIndexed { index, (label, glyph) ->
                         val selected = index == 0
                         Row(
@@ -270,7 +270,7 @@ fun UsagePage(
         }
 
         // 7. FABs
-        SectionLabel("FAB")
+        SectionLabel("悬浮按钮 FAB")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             GlassBox(
                 backdrop = backdrop,
@@ -299,13 +299,13 @@ fun UsagePage(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     GlyphIcon(Glyph.Sparkle, ink, size = 18.dp)
-                    Text("New glass", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("新建玻璃", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
 
         // 8. M3E MaterialShapes morph
-        SectionLabel("M3E 形状变形 MaterialShapes")
+        SectionLabel("M3E 形状变形（MaterialShapes）")
         val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided) }
         var morphed by remember { mutableStateOf(false) }
         val morphProgress by animateFloatAsState(
@@ -348,12 +348,12 @@ fun UsagePage(
                 Column(Modifier.weight(1f)) {
                     Text("MaterialShapes.Morph", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        if (morphed) "Circle → Cookie9Sided" else "Circle（点击变形）",
+                        if (morphed) "圆形 → 九瓣曲奇（Cookie9Sided）" else "圆形（点击变形）",
                         color = ink.copy(alpha = 0.72f),
                         fontSize = 11.sp,
                     )
                     Text(
-                        "M3E 默认空间弹簧驱动 morph，glassJellyPress 按压。",
+                        "M3E 默认空间弹簧驱动形状变形，果冻按压回弹。",
                         color = ink.copy(alpha = 0.62f),
                         fontSize = 11.sp,
                         lineHeight = 15.sp,
@@ -363,7 +363,7 @@ fun UsagePage(
         }
 
         // 8. Dialog-like panel
-        SectionLabel("弹层卡片 Dialog-like")
+        SectionLabel("弹层卡片")
         GlassPanel(
             backdrop = backdrop,
             modifier = Modifier.fillMaxWidth(),
@@ -377,7 +377,7 @@ fun UsagePage(
             shape = RoundedCornerShape(30.dp),
             forceFallback = forceFallback,
         ) {
-            Text("Enable sea glass?", color = ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("启用海盐玻璃？", color = ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             Text(
                 "玻璃会实时采样背景内容并折射；在不支持 shader 的设备上自动退化为渐变染色。",
@@ -390,13 +390,13 @@ fun UsagePage(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
-                GlassPill(backdrop, "Cancel", palette = palette, forceFallback = forceFallback)
-                GlassPill(backdrop, "Apply", palette = palette, forceFallback = forceFallback, selected = true, onClick = {})
+                GlassPill(backdrop, "取消", palette = palette, forceFallback = forceFallback)
+                GlassPill(backdrop, "应用", palette = palette, forceFallback = forceFallback, selected = true, onClick = {})
             }
         }
 
         // 9. Shapes & fallback
-        SectionLabel("形状 Shapes")
+        SectionLabel("形状")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             GlassBox(
                 backdrop = backdrop,
@@ -417,7 +417,7 @@ fun UsagePage(
                 shape = CutCornerShape(22.dp),
                 forceFallback = forceFallback,
             ) {
-                Text("CutCornerShape", color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("切角形状（CutCornerShape）", color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(3.dp))
                 Text("非圆角矩形：跳过折射，保留模糊/染色/亮边。", color = ink.copy(alpha = 0.72f), fontSize = 11.sp, lineHeight = 16.sp)
             }

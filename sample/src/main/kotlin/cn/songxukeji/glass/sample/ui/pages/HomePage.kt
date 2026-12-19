@@ -92,7 +92,7 @@ fun HomePage(
             Column(Modifier.weight(1f)) {
                 Text("Compose Glass", color = palette.ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "海盐玻璃 · Sea Glass for Compose",
+                    "海盐玻璃 · Compose 材质库",
                     color = palette.ink.copy(alpha = 0.72f),
                     fontSize = 12.sp,
                 )
@@ -124,7 +124,7 @@ fun HomePage(
                 GlassPill(backdrop, "v0.1.0", palette = palette, forceFallback = forceFallback)
                 GlassPill(
                     backdrop,
-                    if (forceFallback) "Fallback 预览" else "Backdrop 驱动",
+                    if (forceFallback) "退化预览" else "背景采样驱动",
                     palette = palette,
                     forceFallback = forceFallback,
                 )
@@ -217,7 +217,7 @@ fun HomePage(
             Text("Tideglass 场景复刻", color = palette.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Text(
-                "按 Tideglass Standard 素材图复刻：Fitness / Messages / Smart home",
+                "按 Tideglass Standard 素材图复刻：运动 / 群聊 / 智能家居",
                 color = palette.ink.copy(alpha = 0.72f),
                 fontSize = 11.sp,
             )
@@ -258,7 +258,7 @@ fun HomePage(
             Spacer(Modifier.height(10.dp))
             GlassPill(
                 backdrop = backdrop,
-                text = "去 Playground 调参",
+                text = "去调参台",
                 palette = palette,
                 forceFallback = forceFallback,
                 onClick = onOpenPlayground,
@@ -274,7 +274,7 @@ fun HomePage(
             forceFallback = forceFallback,
         ) {
             val p = GlassPalette.ObsidianTide
-            Text("Obsidian Tide · 深色预演", color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("黑曜潮汐 · 深色预演", color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Text(
                 "深色海盐调色板演示 · ${p.tint.hexArgb()} / ${p.rim.hexArgb()}",

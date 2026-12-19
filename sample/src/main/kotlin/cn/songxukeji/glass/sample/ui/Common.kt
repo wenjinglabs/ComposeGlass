@@ -43,26 +43,26 @@ import cn.songxukeji.glass.seaGlass
 data class PaletteEntry(val name: String, val hexNote: String, val palette: GlassPalette)
 
 val PaletteEntries = listOf(
-    PaletteEntry("Seafoam Mint", "surf-tumbled turquoise", GlassPalette.SeafoamMint),
-    PaletteEntry("Cobalt Tide", "vintage apothecary blue", GlassPalette.CobaltTide),
-    PaletteEntry("Beach Amber", "sun-warmed honey", GlassPalette.BeachAmber),
-    PaletteEntry("Sea Lavender", "sun-purpled manganese", GlassPalette.SeaLavender),
-    PaletteEntry("Rose Quartz", "coral cranberry shell", GlassPalette.RoseQuartz),
-    PaletteEntry("Kelp Forest", "deep botanical green", GlassPalette.KelpForest),
-    PaletteEntry("Milk Glass", "chalky white frost", GlassPalette.MilkGlass),
-    PaletteEntry("Obsidian Tide", "volcanic smoked slate", GlassPalette.ObsidianTide),
+    PaletteEntry("海沫薄荷", "海浪磨圆的松石绿", GlassPalette.SeafoamMint),
+    PaletteEntry("钴潮", "旧药瓶钴蓝", GlassPalette.CobaltTide),
+    PaletteEntry("海滩琥珀", "阳光蜂蜜琥珀", GlassPalette.BeachAmber),
+    PaletteEntry("海雾薰衣草", "日晒锰紫", GlassPalette.SeaLavender),
+    PaletteEntry("玫瑰石英", "珊瑚贝壳粉", GlassPalette.RoseQuartz),
+    PaletteEntry("海藻森林", "深海植物绿", GlassPalette.KelpForest),
+    PaletteEntry("牛奶玻璃", "粉笔奶白霜", GlassPalette.MilkGlass),
+    PaletteEntry("黑曜潮汐", "火山烟熏板岩", GlassPalette.ObsidianTide),
 )
 
 data class PresetEntry(val name: String, val style: GlassStyle)
 
 val PresetEntries = listOf(
-    PresetEntry("Thin", GlassStyle.Thin),
-    PresetEntry("Regular", GlassStyle.Regular),
-    PresetEntry("Thick", GlassStyle.Thick),
-    PresetEntry("Clear", GlassStyle.Clear),
-    PresetEntry("Reference", GlassStyle.Reference),
-    PresetEntry("Tumbled", GlassStyle.Tumbled),
-    PresetEntry("Quiet", GlassStyle.Quiet),
+    PresetEntry("轻薄", GlassStyle.Thin),
+    PresetEntry("标准", GlassStyle.Regular),
+    PresetEntry("厚实", GlassStyle.Thick),
+    PresetEntry("通透", GlassStyle.Clear),
+    PresetEntry("参考", GlassStyle.Reference),
+    PresetEntry("磨圆", GlassStyle.Tumbled),
+    PresetEntry("安静", GlassStyle.Quiet),
 )
 
 enum class Glyph { Home, Palettes, Playground, Usage, Search, Add, Sparkle }

@@ -75,8 +75,8 @@ fun PlaygroundPage(
     ) {
         PageHeader(
             backdrop = backdrop,
-            title = "Playground",
-            subtitle = "实时调参 · 预设 / 调色板 / 光学参数",
+            title = "调参台",
+            subtitle = "实时调参 · 预设 / 调色板 / 光学参数 / 动态取色",
         )
 
         // Live preview
@@ -96,11 +96,11 @@ fun PlaygroundPage(
                 .padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Live Preview", color = ink, fontSize = 24.sp, fontWeight = FontWeight.Black)
+            Text("实时预览", color = ink, fontSize = 24.sp, fontWeight = FontWeight.Black)
             Text(
                 String.format(
                     Locale.US,
-                    "frost %.0fdp · refraction %.0f/%.0fdp",
+                    "磨砂 %.0fdp · 折射 %.0f/%.0fdp",
                     style.frostRadius.value,
                     style.refractionHeight.value,
                     style.refractionAmount.value,
@@ -111,7 +111,7 @@ fun PlaygroundPage(
             Text(
                 String.format(
                     Locale.US,
-                    "tint %.2f · coarseness %.2f · rim %.2f · sat %.2f",
+                    "染色 %.2f · 颗粒 %.2f · 亮边 %.2f · 饱和 %.2f",
                     style.tintDensity,
                     style.coarseness,
                     style.rimGlow,
@@ -135,7 +135,7 @@ fun PlaygroundPage(
             palette = palette,
             shape = RoundedCornerShape(26.dp),
         ) {
-            Text("预设 Preset", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("预设", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -153,7 +153,7 @@ fun PlaygroundPage(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text("调色板 Palette", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("调色板", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PaletteEntries.forEachIndexed { index, entry ->
@@ -187,7 +187,7 @@ fun PlaygroundPage(
                 Column(Modifier.weight(1f)) {
                     Text("Material You 动态取色", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "Android 12+ 读取系统 dynamicLightColorScheme，否则用本库品牌种子 lightColorScheme",
+                        "Android 12+ 读取系统动态取色，低版本回退到本库品牌色",
                         color = ink.copy(alpha = 0.66f),
                         fontSize = 11.sp,
                         lineHeight = 15.sp,
@@ -212,9 +212,15 @@ fun PlaygroundPage(
             ) {
                 cn.songxukeji.glass.GlassColorRole.entries.forEach { role ->
                     val selected = dynamicColor && m3Role == role
+                    val roleLabel = when (role) {
+                        cn.songxukeji.glass.GlassColorRole.Primary -> "主色"
+                        cn.songxukeji.glass.GlassColorRole.Secondary -> "次色"
+                        cn.songxukeji.glass.GlassColorRole.Tertiary -> "第三色"
+                        cn.songxukeji.glass.GlassColorRole.SurfaceContainer -> "表面容器"
+                    }
                     GlassPill(
                         backdrop = backdrop,
-                        text = role.name,
+                        text = roleLabel,
                         palette = palette,
                         style = GlassStyle.Regular,
                         selected = selected,
@@ -235,31 +241,31 @@ fun PlaygroundPage(
             palette = palette,
             shape = RoundedCornerShape(26.dp),
         ) {
-            Text("光学参数 Optics", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            ParamSlider("frostRadius", style.frostRadius.value, 0f..40f, "%.0f dp") {
+            Text("光学参数", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            ParamSlider("磨砂半径", style.frostRadius.value, 0f..40f, "%.0f dp") {
                 style = style.copy(frostRadius = it.dp)
             }
-            ParamSlider("refractionHeight", style.refractionHeight.value, 0f..28f, "%.0f dp") {
+            ParamSlider("折射宽度", style.refractionHeight.value, 0f..28f, "%.0f dp") {
                 style = style.copy(refractionHeight = it.dp)
             }
-            ParamSlider("refractionAmount", style.refractionAmount.value, 0f..40f, "%.0f dp") {
+            ParamSlider("折射强度", style.refractionAmount.value, 0f..40f, "%.0f dp") {
                 style = style.copy(refractionAmount = it.dp)
             }
-            ParamSlider("tintDensity", style.tintDensity, 0f..1f, "%.2f") {
+            ParamSlider("染色浓度", style.tintDensity, 0f..1f, "%.2f") {
                 style = style.copy(tintDensity = it)
             }
-            ParamSlider("coarseness", style.coarseness, 0f..1f, "%.2f") {
+            ParamSlider("颗粒粗细", style.coarseness, 0f..1f, "%.2f") {
                 style = style.copy(coarseness = it)
             }
-            ParamSlider("rimGlow", style.rimGlow, 0f..1f, "%.2f") {
+            ParamSlider("边缘亮光", style.rimGlow, 0f..1f, "%.2f") {
                 style = style.copy(rimGlow = it)
             }
-            ParamSlider("saturation", style.saturation, 0.5f..1.6f, "%.2f") {
+            ParamSlider("饱和度", style.saturation, 0.5f..1.6f, "%.2f") {
                 style = style.copy(saturation = it)
             }
             Spacer(Modifier.height(6.dp))
             ToggleRow(
-                label = "chromaticAberration 色散",
+                label = "色散",
                 checked = style.chromaticAberration,
                 palette = palette,
                 onCheckedChange = { style = style.copy(chromaticAberration = it) },
@@ -273,7 +279,7 @@ fun PlaygroundPage(
             Spacer(Modifier.height(10.dp))
             GlassPill(
                 backdrop = backdrop,
-                text = "重置为 Regular",
+                text = "重置为默认",
                 palette = palette,
                 onClick = {
                     style = GlassStyle.Regular

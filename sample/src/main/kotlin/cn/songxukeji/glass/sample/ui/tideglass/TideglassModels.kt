@@ -9,9 +9,9 @@ import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
 
 enum class TideglassScene(val label: String) {
-    Fitness("Fitness · Tern"),
-    Messages("Messages · Shoal"),
-    SmartHome("Smart home · Hearth"),
+    Fitness("运动 · Tern"),
+    Messages("群聊 · Shoal"),
+    SmartHome("智能家居 · Hearth"),
 }
 
 enum class TideglassPattern { Contour, Fish, Warm }

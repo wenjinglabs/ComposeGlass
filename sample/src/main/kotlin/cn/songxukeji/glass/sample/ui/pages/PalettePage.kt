@@ -47,7 +47,7 @@ fun PalettePage(
     ) {
         PageHeader(
             backdrop = backdrop,
-            title = "Palettes",
+            title = "调色板",
             subtitle = "8 套海盐调色板 · 点击切换全局主题",
             forceFallback = forceFallback,
         )
@@ -90,7 +90,7 @@ fun PalettePage(
                     SwatchDot(p.ink)
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("海盐玻璃 Sea Glass 0123", color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text("海盐玻璃样例 0123", color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 Text(
                     "tint ${p.tint.hexArgb()} · deep ${p.tintDeep.hexArgb()}",
                     color = p.ink.copy(alpha = 0.62f),
