@@ -112,7 +112,17 @@ fun GalleryApp() {
             return@MaterialExpressiveTheme
         }
 
-        GlassTheme(palette = palette, style = GlassStyle.Regular.copy(frostRadius = 11.dp)) {
+        GlassTheme(
+            palette = palette,
+            style = GlassStyle.Regular.copy(
+                frostRadius = 12.dp,
+                tintDensity = 0.32f,
+                coarseness = 0.28f,
+                rimGlow = 0.55f,
+                shadowRadius = 18.dp,
+                shadowAlpha = 0.16f,
+            ),
+        ) {
             Box(Modifier.fillMaxSize()) {
                 GalleryBackground(
                     modifier = Modifier

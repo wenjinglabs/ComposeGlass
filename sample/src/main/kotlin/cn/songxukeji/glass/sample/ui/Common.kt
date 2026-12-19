@@ -292,13 +292,18 @@ fun GlassPill(
 
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    val palette = GlassTheme.palette
     Text(
         text = text,
-        color = Color.White,
-        fontSize = 13.sp,
+        color = palette.ink,
+        fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = 0.5.sp,
-        modifier = modifier.padding(horizontal = 4.dp),
+        letterSpacing = 0.3.sp,
+        modifier = modifier
+            .padding(start = 4.dp)
+            .clip(RoundedCornerShape(50))
+            .background(Color.White.copy(alpha = 0.78f))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
     )
 }
 

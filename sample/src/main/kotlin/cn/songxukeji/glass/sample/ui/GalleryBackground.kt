@@ -56,22 +56,22 @@ fun GalleryBackground(modifier: Modifier = Modifier) {
 
             // 大色块缓慢漂移
             drawCircle(
-                color = Color(0xFFFFD166).copy(alpha = 0.6f),
+                color = Color(0xFFFFD166).copy(alpha = 0.48f),
                 radius = w * 0.44f,
                 center = Offset(w * (0.12f + 0.06f * sin(a)), h * (0.20f + 0.05f * cos(a))),
             )
             drawCircle(
-                color = Color(0xFFFF6B9A).copy(alpha = 0.5f),
+                color = Color(0xFFFF6B9A).copy(alpha = 0.40f),
                 radius = w * 0.38f,
                 center = Offset(w * (0.92f + 0.05f * cos(a)), h * (0.34f + 0.06f * sin(a))),
             )
             drawCircle(
-                color = Color(0xFF6EE7C8).copy(alpha = 0.55f),
+                color = Color(0xFF6EE7C8).copy(alpha = 0.44f),
                 radius = w * 0.46f,
                 center = Offset(w * (0.26f + 0.07f * cos(a + 1f)), h * (0.72f + 0.04f * sin(a + 1f))),
             )
             drawCircle(
-                color = Color(0xFF8A7CFF).copy(alpha = 0.5f),
+                color = Color(0xFF8A7CFF).copy(alpha = 0.40f),
                 radius = w * 0.4f,
                 center = Offset(w * (0.84f + 0.06f * sin(a + 2f)), h * (0.86f + 0.05f * cos(a + 2f))),
             )
@@ -82,7 +82,7 @@ fun GalleryBackground(modifier: Modifier = Modifier) {
             var index = 0
             while (x < w + h) {
                 drawLine(
-                    color = Color.White.copy(alpha = if (index % 2 == 0) 0.14f else 0.07f),
+                    color = Color.White.copy(alpha = if (index % 2 == 0) 0.08f else 0.04f),
                     start = Offset(x, 0f),
                     end = Offset(x + h * 0.55f, h),
                     strokeWidth = w * 0.035f,
@@ -102,7 +102,7 @@ fun GalleryBackground(modifier: Modifier = Modifier) {
                     val dy = r * dotGap
                     val pulse = 0.5f + 0.5f * sin(a * 2f + r * 0.7f + c * 0.4f)
                     drawCircle(
-                        color = Color.White.copy(alpha = 0.16f + 0.22f * pulse),
+                        color = Color.White.copy(alpha = 0.07f + 0.13f * pulse),
                         radius = w * (0.007f + 0.004f * pulse),
                         center = Offset(dx, dy),
                     )
@@ -122,7 +122,7 @@ fun GalleryBackground(modifier: Modifier = Modifier) {
             repeat(BackgroundWords.size * 2) { i ->
                 Text(
                     text = BackgroundWords[i % BackgroundWords.size] + "  ✦  " + BackgroundWords[(i + 3) % BackgroundWords.size],
-                    color = Color.White.copy(alpha = 0.17f),
+                    color = Color.White.copy(alpha = 0.11f),
                     fontSize = 46.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 2.sp,

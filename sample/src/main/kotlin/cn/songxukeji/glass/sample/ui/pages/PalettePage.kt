@@ -42,7 +42,7 @@ fun PalettePage(
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
             .padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 132.dp),
+            .padding(top = 8.dp, bottom = 150.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         PageHeader(

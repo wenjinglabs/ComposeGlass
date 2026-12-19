@@ -72,7 +72,7 @@ fun UsagePage(
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
             .padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 132.dp),
+            .padding(top = 8.dp, bottom = 150.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         PageHeader(
@@ -122,7 +122,7 @@ fun UsagePage(
                 GlassPill(
                     backdrop = backdrop,
                     text = entry.name,
-                    palette = entry.palette,
+                    palette = palette,
                     style = GlassStyle.Regular,
                     forceFallback = forceFallback,
                     selected = index == 0,
