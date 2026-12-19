@@ -28,7 +28,7 @@
 |---|---|
 | 最多两层叠加、上层 Thick | 两层场景上层用 `GlassStyle.Thick` |
 | 每屏 ≤ 6 个 live blur | 控制 `Modifier.seaGlass` 数量与 `frostRadius` |
-| 列表项/滚动内容内不模糊 | 列表行用实色/仅染色（或 `frostRadius = 0.dp`） |
+| 列表项/滚动内容内不模糊 | 小控件 `compactSurface()` 默认不采样 backdrop、不模糊；大面板才用 `cardSurface()` 模糊 |
 | 颗粒只在大表面 | `coarseness` 只用于 ≥ 96dp 的表面 |
 | 亮边静止 1px | 覆盖层 `rimGlow` 固定描边，无动画 |
 | 降低透明度 | `forceFallback = true` 或实色表面 |

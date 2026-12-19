@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import cn.songxukeji.glass.GlassPalette
+import cn.songxukeji.glass.GlassStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -68,5 +69,31 @@ class GlassComponentsTest {
         val light = GlassPalette.SeafoamMint.copy(tintDeep = Color(0xFFFFE8A0))
         assertTrue(dark.onDeepInk().luminance() > 0.8f)
         assertTrue(light.onDeepInk().luminance() < 0.1f)
+    }
+
+    @Test
+    fun compactControlStylesAvoidHeavyBackdropEffects() {
+        val base = GlassStyle.Regular.copy(
+            frostRadius = 10.dp,
+            refractionHeight = 8.dp,
+            refractionAmount = 12.dp,
+            chromaticAberration = true,
+            shadowRadius = 20.dp,
+            shadowAlpha = 0.4f,
+        )
+        listOf(base.deepButton(), base.tonalButton(), base.subtleSurface()).forEach { compact ->
+            assertEquals(0.dp, compact.frostRadius)
+            assertEquals(0.dp, compact.refractionHeight)
+            assertEquals(0.dp, compact.refractionAmount)
+            assertTrue(!compact.chromaticAberration)
+            assertEquals(0f, compact.shadowAlpha)
+            assertEquals(1f, compact.saturation)
+            assertEquals(0f, compact.brightness)
+        }
+        val card = base.cardSurface()
+        assertEquals(12.dp, card.frostRadius)
+        assertEquals(0.dp, card.refractionHeight)
+        assertEquals(0.dp, card.refractionAmount)
+        assertTrue(!card.chromaticAberration)
     }
 }

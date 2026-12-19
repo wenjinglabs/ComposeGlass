@@ -4,6 +4,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
@@ -34,9 +35,16 @@ fun Modifier.seaGlass(
     shape: Shape = RoundedCornerShape(style.cornerRadius),
     forceFallback: Boolean = false,
 ): Modifier {
-    val shader = rememberSeaGlassSurfaceShader()
+    // 小控件不采样背景、不叠模糊/折射/阴影时，直接画轻量渐变+亮边即可：
+    // 省掉每块玻璃一个离屏层 + RuntimeShader，避免一屏几十个控件时拖垮帧率。
+    val lightweight = !forceFallback &&
+        style.frostRadius.value <= 0f &&
+        style.refractionHeight.value <= 0f &&
+        style.refractionAmount.value <= 0f &&
+        style.shadowAlpha <= 0f
+    val shader = if (lightweight) null else rememberSeaGlassSurfaceShader()
     val drawCache = remember { SeaGlassDrawCache() }
-    return remember(this, backdrop, style, palette, shape, forceFallback, shader, drawCache) {
+    return remember(this, backdrop, style, palette, shape, forceFallback, shader, drawCache, lightweight) {
         val lensSupported = !forceFallback && style.tumble <= 0f && shape.supportsBackdropLens()
         val effectiveShape =
             if (style.tumble > 0f && shape.supportsBackdropLens()) {
@@ -45,6 +53,11 @@ fun Modifier.seaGlass(
                 shape
             }
         val shadowAlpha = style.shadowAlpha.coerceIn(0f, 1f)
+        if (lightweight) {
+            return@remember this.drawBehind {
+                drawFallbackSurface(style = style, palette = palette, shape = effectiveShape)
+            }
+        }
         this.drawBackdrop(
             backdrop = backdrop,
             shape = { effectiveShape },

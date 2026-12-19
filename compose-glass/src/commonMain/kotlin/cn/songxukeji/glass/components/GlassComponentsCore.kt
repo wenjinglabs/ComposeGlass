@@ -79,28 +79,38 @@ fun GlassPalette.deepPalette(): GlassPalette = GlassPalette(
     ink = onDeepInk(),
 )
 
-fun GlassStyle.deepButton(): GlassStyle = copy(
-    frostRadius = 10.dp,
+/** 小控件（按钮 / 芯片 / 输入 / 列表项）默认不叠 backdrop 模糊与折射，避免一屏多层离屏特效把帧时间拉爆。 */
+private fun GlassStyle.compactSurface(): GlassStyle = copy(
+    frostRadius = 0.dp,
+    refractionHeight = 0.dp,
+    refractionAmount = 0.dp,
+    chromaticAberration = false,
+    saturation = 1f,
+    brightness = 0f,
+    shadowAlpha = 0f,
+    shadowRadius = 0.dp,
+)
+
+fun GlassStyle.deepButton(): GlassStyle = compactSurface().copy(
     tintDensity = 0.86f,
     coarseness = 0.16f,
     rimGlow = 0.40f,
-    shadowRadius = maxOf(shadowRadius, 12.dp),
-    shadowAlpha = 0.18f,
     thickness = 8.dp,
     transmission = 0.32f,
 )
 
-fun GlassStyle.tonalButton(): GlassStyle = copy(
-    frostRadius = 10.dp,
+fun GlassStyle.tonalButton(): GlassStyle = compactSurface().copy(
     tintDensity = 0.55f,
     coarseness = 0.22f,
     rimGlow = 0.5f,
-    shadowRadius = maxOf(shadowRadius, 10.dp),
-    shadowAlpha = 0.12f,
     thickness = 6.dp,
 )
 
 fun GlassStyle.cardSurface(): GlassStyle = copy(
+    // 大面板保留背景模糊与染色，但组件卡默认跳过折射/色散，控制离屏特效开销
+    refractionHeight = 0.dp,
+    refractionAmount = 0.dp,
+    chromaticAberration = false,
     frostRadius = 12.dp,
     tintDensity = 0.28f,
     coarseness = 0.24f,
@@ -109,8 +119,7 @@ fun GlassStyle.cardSurface(): GlassStyle = copy(
     shadowAlpha = maxOf(shadowAlpha, 0.14f),
 )
 
-fun GlassStyle.subtleSurface(): GlassStyle = copy(
-    frostRadius = 8.dp,
+fun GlassStyle.subtleSurface(): GlassStyle = compactSurface().copy(
     tintDensity = 0.16f,
     coarseness = 0.20f,
     rimGlow = 0.5f,

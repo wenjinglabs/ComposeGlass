@@ -2,8 +2,10 @@ package cn.songxukeji.glass.sample.ui.catalog
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -173,15 +175,15 @@ fun GlassComponentCatalog(onBack: () -> Unit) {
                 .fillMaxSize()
                 .glassBackdrop(backdrop),
         )
-        Column(
-            Modifier
+        LazyColumn(
+            modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+                .navigationBarsPadding(),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            item(key = "catalog-header") {
             GlassTopAppBar(
                 title = "M3E 玻璃组件库（41 个）",
                 backdrop = backdrop,
@@ -195,464 +197,469 @@ fun GlassComponentCatalog(onBack: () -> Unit) {
                     )
                 },
             )
-            Text("对照 Compose Material 3 Catalog 的组件分类：每个组件都基于 Modifier.seaGlass + Tideglass 果冻按压 + M3E 弹簧。", color = Color.White, fontSize = 12.sp)
+            Text(
+                "对照 Compose Material 3 Catalog 的组件分类：每个组件都基于 Modifier.seaGlass + Tideglass 果冻按压 + M3E 弹簧。",
+                color = palette.ink,
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(palette.rim.copy(alpha = 0.6f))
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            )
             Spacer(Modifier.height(2.dp))
-
-            // 1. Adaptive
-            Demo(backdrop, "1 · Adaptive · GlassAdaptiveScaffold") {
-                GlassAdaptiveScaffold(backdrop, Modifier.fillMaxWidth().height(64.dp)) { sizeClass ->
-                    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(palette.tint.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
-                        Text("窗口档：${sizeClass.name}", color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+            item(key = "catalog-1") {
+                Demo(backdrop, "1 · Adaptive · GlassAdaptiveScaffold") {
+                    GlassAdaptiveScaffold(backdrop, Modifier.fillMaxWidth().height(64.dp)) { sizeClass ->
+                        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(palette.tint.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
+                            Text("窗口档：${sizeClass.name}", color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
             }
-
-            // 2. Badge
-            Demo(backdrop, "2 · Badge · GlassBadge / GlassBadgedBox") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    GlassBadgedBox(badge = { GlassBadge(text = "3", palette = palette) }) {
-                        GlassIconButton(onClick = {}, backdrop = backdrop, icon = { c -> GlyphIcon(Glyph.Search, c, size = 18.dp) })
+            item(key = "catalog-2") {
+                Demo(backdrop, "2 · Badge · GlassBadge / GlassBadgedBox") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        GlassBadgedBox(badge = { GlassBadge(text = "3", palette = palette) }) {
+                            GlassIconButton(onClick = {}, backdrop = backdrop, icon = { c -> GlyphIcon(Glyph.Search, c, size = 18.dp) })
+                        }
+                        GlassBadge(palette = palette)
+                        Text("通知徽标", color = ink.copy(alpha = 0.7f), fontSize = 12.sp)
                     }
-                    GlassBadge(palette = palette)
-                    Text("通知徽标", color = ink.copy(alpha = 0.7f), fontSize = 12.sp)
                 }
             }
-
-            // 3. BottomAppBar
-            Demo(backdrop, "3 · BottomAppBar · GlassBottomAppBar") {
-                GlassBottomAppBar(backdrop) {
-                    GlassIconButton(onClick = {}, backdrop = backdrop, variant = GlassButtonVariant.Text, icon = { c -> GlyphIcon(Glyph.Home, c, size = 18.dp) })
-                    GlassIconButton(onClick = {}, backdrop = backdrop, variant = GlassButtonVariant.Text, icon = { c -> GlyphIcon(Glyph.Search, c, size = 18.dp) })
-                    Spacer(Modifier.weight(1f))
-                    GlassIconButton(onClick = {}, backdrop = backdrop, variant = GlassButtonVariant.Filled, icon = { c -> GlyphIcon(Glyph.Add, c, size = 18.dp) })
+            item(key = "catalog-3") {
+                Demo(backdrop, "3 · BottomAppBar · GlassBottomAppBar") {
+                    GlassBottomAppBar(backdrop) {
+                        GlassIconButton(onClick = {}, backdrop = backdrop, variant = GlassButtonVariant.Text, icon = { c -> GlyphIcon(Glyph.Home, c, size = 18.dp) })
+                        GlassIconButton(onClick = {}, backdrop = backdrop, variant = GlassButtonVariant.Text, icon = { c -> GlyphIcon(Glyph.Search, c, size = 18.dp) })
+                        Spacer(Modifier.weight(1f))
+                        GlassIconButton(onClick = {}, backdrop = backdrop, variant = GlassButtonVariant.Filled, icon = { c -> GlyphIcon(Glyph.Add, c, size = 18.dp) })
+                    }
                 }
             }
-
-            // 4. BottomSheets (+ SideSheet)
-            Demo(backdrop, "4 · BottomSheets · GlassBottomSheet / GlassSideSheet") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SmallAction("底部抽屉", backdrop) { sheetOpen = true }
-                    SmallAction("侧边抽屉", backdrop) { sideSheetOpen = true }
+            item(key = "catalog-4") {
+                Demo(backdrop, "4 · BottomSheets · GlassBottomSheet / GlassSideSheet") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SmallAction("底部抽屉", backdrop) { sheetOpen = true }
+                        SmallAction("侧边抽屉", backdrop) { sideSheetOpen = true }
+                    }
                 }
             }
-
-            // 5. Buttons
-            Demo(backdrop, "5 · Buttons · GlassButton（5 变体 × 3 尺寸）") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item(key = "catalog-5") {
+                Demo(backdrop, "5 · Buttons · GlassButton（5 变体 × 3 尺寸）") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            GlassButton("Filled", {}, backdrop, variant = GlassButtonVariant.Filled, size = GlassComponentSize.Small)
+                            GlassButton("Tonal", {}, backdrop, variant = GlassButtonVariant.Tonal, size = GlassComponentSize.Small)
+                            GlassButton("Elevated", {}, backdrop, variant = GlassButtonVariant.Elevated, size = GlassComponentSize.Small)
+                            GlassButton("Outlined", {}, backdrop, variant = GlassButtonVariant.Outlined, size = GlassComponentSize.Small)
+                            GlassButton("Text", {}, backdrop, variant = GlassButtonVariant.Text, size = GlassComponentSize.Small)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            GlassButton("小", {}, backdrop, size = GlassComponentSize.Small)
+                            GlassButton("中", {}, backdrop, size = GlassComponentSize.Medium, leadingIcon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 16.dp) })
+                            GlassButton("大", {}, backdrop, size = GlassComponentSize.Large)
+                        }
+                    }
+                }
+            }
+            item(key = "catalog-6") {
+                Demo(backdrop, "6 · ButtonGroups · GlassButtonGroup / GlassSegmentedButtons") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassButtonGroup(
+                            options = listOf("复制", "收藏", "分享"),
+                            selectedIndices = buttonGroupSelection,
+                            onSelectedChange = { buttonGroupSelection = it },
+                            backdrop = backdrop,
+                            multiSelect = true,
+                            size = GlassComponentSize.Small,
+                        )
+                        GlassSegmentedButtons(
+                            options = listOf("日", "周", "月"),
+                            selectedIndex = segmented,
+                            onSelect = { segmented = it },
+                            backdrop = backdrop,
+                        )
+                    }
+                }
+            }
+            item(key = "catalog-7") {
+                Demo(backdrop, "7 · Card · GlassCard（Filled / Elevated / Outlined）") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassCard(backdrop, Modifier.weight(1f), padding = PaddingValues(12.dp)) {
+                            Text("Filled", color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text("填充玻璃卡", color = ink.copy(alpha = 0.68f), fontSize = 11.sp)
+                        }
+                        GlassCard(backdrop, Modifier.weight(1f), variant = cn.songxukeji.glass.components.GlassCardVariant.Elevated, padding = PaddingValues(12.dp)) {
+                            Text("Elevated", color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text("投影更深", color = ink.copy(alpha = 0.68f), fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+            item(key = "catalog-8") {
+                Demo(backdrop, "8 · Carousel · GlassCarousel（HorizontalPager）") {
+                    GlassCarousel(pageCount = 3, backdrop = backdrop) { page ->
+                        Text("第 ${page + 1} 页 · 左右滑动", color = ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+            item(key = "catalog-9") {
+                Demo(backdrop, "9 · Checkboxes · GlassCheckbox") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GlassCheckbox(checked = checked, onCheckedChange = { checked = it }, backdrop = backdrop)
+                        Text(if (checked) "已勾选（M3E 描边动画）" else "未勾选", color = ink, fontSize = 13.sp)
+                    }
+                }
+            }
+            item(key = "catalog-10") {
+                Demo(backdrop, "10 · Chips · GlassChip（Assist / Filter / Input / Suggestion）") {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GlassButton("Filled", {}, backdrop, variant = GlassButtonVariant.Filled, size = GlassComponentSize.Small)
-                        GlassButton("Tonal", {}, backdrop, variant = GlassButtonVariant.Tonal, size = GlassComponentSize.Small)
-                        GlassButton("Elevated", {}, backdrop, variant = GlassButtonVariant.Elevated, size = GlassComponentSize.Small)
-                        GlassButton("Outlined", {}, backdrop, variant = GlassButtonVariant.Outlined, size = GlassComponentSize.Small)
-                        GlassButton("Text", {}, backdrop, variant = GlassButtonVariant.Text, size = GlassComponentSize.Small)
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GlassButton("小", {}, backdrop, size = GlassComponentSize.Small)
-                        GlassButton("中", {}, backdrop, size = GlassComponentSize.Medium, leadingIcon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 16.dp) })
-                        GlassButton("大", {}, backdrop, size = GlassComponentSize.Large)
+                        GlassChip("Assist", backdrop, variant = GlassChipVariant.Assist, leadingIcon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 14.dp) })
+                        GlassChip("Filter", backdrop, variant = GlassChipVariant.Filter, selected = filterSelected, onClick = { filterSelected = !filterSelected })
+                        GlassChip("Input", backdrop, variant = GlassChipVariant.Input, trailingClose = true)
+                        GlassChip("Suggestion", backdrop, variant = GlassChipVariant.Suggestion)
                     }
                 }
             }
-
-            // 6. ButtonGroups
-            Demo(backdrop, "6 · ButtonGroups · GlassButtonGroup / GlassSegmentedButtons") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassButtonGroup(
-                        options = listOf("复制", "收藏", "分享"),
-                        selectedIndices = buttonGroupSelection,
-                        onSelectedChange = { buttonGroupSelection = it },
+            item(key = "catalog-11") {
+                Demo(backdrop, "11 · DatePickers · GlassDatePicker（$dateText）") {
+                    GlassDatePicker(backdrop = backdrop, onDateSelected = { y, m, d ->
+                        dateText = "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
+                    })
+                }
+            }
+            item(key = "catalog-12") {
+                Demo(backdrop, "12 · Dialogs · GlassDialog") {
+                    SmallAction("打开对话框", backdrop) { dialogOpen = true }
+                }
+            }
+            item(key = "catalog-13") {
+                Demo(backdrop, "13 · Extended FAB · GlassExtendedFab") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassExtendedFab("新建", {}, backdrop, icon = { c -> GlyphIcon(Glyph.Add, c, size = 18.dp) })
+                        GlassExtendedFab("Large", {}, backdrop, size = GlassComponentSize.Large)
+                    }
+                }
+            }
+            item(key = "catalog-14") {
+                Demo(backdrop, "14 · FABs · GlassFab（Small / Medium / Large）") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        GlassFab({}, backdrop, size = GlassComponentSize.Small, icon = { c -> GlyphIcon(Glyph.Add, c, size = 16.dp) })
+                        GlassFab({}, backdrop, icon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 20.dp) })
+                        GlassFab({}, backdrop, size = GlassComponentSize.Large, icon = { c -> GlyphIcon(Glyph.Playground, c, size = 26.dp) })
+                    }
+                }
+            }
+            item(key = "catalog-15") {
+                Demo(backdrop, "15 · FloatingActionButtonMenu · GlassFabMenu") {
+                    Box(Modifier.fillMaxWidth().height(if (fabMenuOpen) 190.dp else 64.dp), contentAlignment = Alignment.BottomEnd) {
+                        GlassFabMenu(
+                            backdrop = backdrop,
+                            items = listOf(
+                                GlassFabMenuItem("新建笔记", { c -> GlyphIcon(Glyph.Add, c, size = 18.dp) }) {},
+                                GlassFabMenuItem("搜索", { c -> GlyphIcon(Glyph.Search, c, size = 18.dp) }) {},
+                            ),
+                            expanded = fabMenuOpen,
+                            onExpandedChange = { fabMenuOpen = it },
+                        )
+                    }
+                }
+            }
+            item(key = "catalog-16") {
+                Demo(backdrop, "16 · FloatingToolbars · GlassFloatingToolbar") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassFloatingToolbar(
+                            backdrop = backdrop,
+                            items = listOf(
+                                GlassToolbarItem("home", "首页", { selected -> GlyphIcon(Glyph.Home, ink.copy(alpha = if (selected) 1f else 0.72f), size = 18.dp) }, selected = toolbarSelected == 0, onClick = { toolbarSelected = 0 }),
+                                GlassToolbarItem("pal", null, { selected -> GlyphIcon(Glyph.Palettes, ink.copy(alpha = if (selected) 1f else 0.72f), size = 18.dp) }, selected = toolbarSelected == 1, onClick = { toolbarSelected = 1 }),
+                                GlassToolbarItem("use", null, { selected -> GlyphIcon(Glyph.Usage, ink.copy(alpha = if (selected) 1f else 0.72f), size = 18.dp) }, selected = toolbarSelected == 2, onClick = { toolbarSelected = 2 }),
+                            ),
+                        )
+                    }
+                }
+            }
+            item(key = "catalog-17") {
+                Demo(backdrop, "17 · IconButtons · GlassIconButton") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassIconButton({}, backdrop, variant = GlassButtonVariant.Filled, icon = { c -> GlyphIcon(Glyph.Add, c, size = 18.dp) })
+                        GlassIconButton({}, backdrop, variant = GlassButtonVariant.Tonal, icon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 18.dp) })
+                        GlassIconButton({}, backdrop, variant = GlassButtonVariant.Outlined, icon = { c -> GlyphIcon(Glyph.Search, c, size = 18.dp) })
+                        GlassIconButton({}, backdrop, variant = GlassButtonVariant.Text, icon = { c -> GlyphIcon(Glyph.Home, c, size = 18.dp) })
+                        GlassIconButton({}, backdrop, selected = true, icon = { c -> GlyphIcon(Glyph.Palettes, c, size = 18.dp) })
+                    }
+                }
+            }
+            item(key = "catalog-18") {
+                Demo(backdrop, "18 · Lists · GlassList / GlassListItem") {
+                    GlassList(backdrop) {
+                        GlassListItem(
+                            title = "海盐玻璃卡片",
+                            supporting = "支持标题 + 辅助文案 + 前后图标",
+                            backdrop = backdrop,
+                            leadingIcon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 18.dp) },
+                            trailingIcon = { c -> Text("›", color = c, fontSize = 20.sp, fontWeight = FontWeight.Bold) },
+                            onClick = {},
+                        )
+                        GlassDivider(palette = palette)
+                        GlassListItem(
+                            title = "第二项",
+                            supporting = "点击有果冻按压",
+                            backdrop = backdrop,
+                            leadingIcon = { c -> GlyphIcon(Glyph.Usage, c, size = 18.dp) },
+                            onClick = {},
+                        )
+                    }
+                }
+            }
+            item(key = "catalog-19") {
+                Demo(backdrop, "19 · LoadingIndicators · GlassLoadingIndicator") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        GlassLoadingIndicator(backdrop, size = 48.dp)
+                        Text("MaterialShapes 连续变形（36 / 48 / 64dp 三档）", color = ink.copy(alpha = 0.7f), fontSize = 12.sp)
+                    }
+                }
+            }
+            item(key = "catalog-20") {
+                Demo(backdrop, "20 · Menus · GlassDropdownMenu（含嵌套子菜单）") {
+                    Box(Modifier.fillMaxWidth()) {
+                        SmallAction("打开菜单", backdrop) { menuOpen = true }
+                        GlassDropdownMenu(
+                            expanded = menuOpen,
+                            onDismissRequest = { menuOpen = false },
+                            items = listOf(
+                                GlassMenuItem("复制", leadingIcon = { Text("⧉", color = ink) }, onClick = {}),
+                                GlassMenuItem("分享", onClick = {}),
+                                GlassMenuItem(
+                                    text = "更多选项",
+                                    children = listOf(
+                                        GlassMenuItem("另存为", onClick = {}),
+                                        GlassMenuItem("导出", onClick = {}),
+                                    ),
+                                ),
+                            ),
+                            backdrop = backdrop,
+                            modifier = Modifier.padding(top = 52.dp),
+                        )
+                    }
+                }
+            }
+            item(key = "catalog-21") {
+                Demo(backdrop, "21 · NavigationBar · GlassNavigationBar") {
+                    GlassNavigationBar(items = navItems, selectedIndex = nav, onSelect = { nav = it }, backdrop = backdrop, modifier = Modifier.fillMaxWidth())
+                }
+            }
+            item(key = "catalog-22") {
+                Demo(backdrop, "22 · NavigationDrawer · GlassNavigationDrawer") {
+                    SmallAction("打开抽屉", backdrop) { drawerOpen = true }
+                }
+            }
+            item(key = "catalog-23") {
+                Demo(backdrop, "23 · NavigationRail · GlassNavigationRail") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        GlassNavigationRail(
+                            items = navItems.take(3),
+                            selectedIndex = nav.coerceAtMost(2),
+                            onSelect = { nav = it },
+                            backdrop = backdrop,
+                        )
+                        Text("Rail 适合宽屏 / 平板", color = ink.copy(alpha = 0.7f), fontSize = 12.sp)
+                    }
+                }
+            }
+            item(key = "catalog-24") {
+                Demo(backdrop, "24 · NavigationSuiteScaffold · GlassNavigationSuiteScaffold") {
+                    Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(18.dp)).background(palette.tint.copy(alpha = 0.18f))) {
+                        GlassNavigationSuiteScaffold(
+                            items = navItems,
+                            selectedIndex = nav,
+                            onSelect = { nav = it },
+                            backdrop = backdrop,
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text("内容区（<600dp 显示底部导航栏）", color = ink, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            }
+            item(key = "catalog-25") {
+                Demo(backdrop, "25 · ProgressIndicators · 线性 / 圆形 / 波浪") {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GlassLinearProgressIndicator(0.62f, palette = palette)
+                        GlassLinearProgressIndicator(null, palette = palette)
+                        GlassLinearProgressIndicator(0.7f, wavy = true, palette = palette)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            GlassCircularProgressIndicator(0.7f, palette = palette)
+                            GlassCircularProgressIndicator(null, palette = palette)
+                            GlassCircularProgressIndicator(0.65f, wavy = true, palette = palette)
+                        }
+                    }
+                }
+            }
+            item(key = "catalog-26") {
+                Demo(backdrop, "26 · PullToRefreshIndicators · GlassPullToRefreshBox") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "下拉刷新盒子使用 NestedScroll：内部列表到顶后继续下拉累积距离，超过阈值松手触发 onRefresh；向上滚动不拦截。",
+                            color = ink.copy(alpha = 0.72f),
+                            fontSize = 11.sp,
+                            lineHeight = 16.sp,
+                        )
+                        SmallAction("打开全屏下拉刷新演示", backdrop) { refreshDemoOpen = true }
+                    }
+                }
+            }
+            item(key = "catalog-27") {
+                Demo(backdrop, "27 · RadioButtons · GlassRadioButton") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        listOf("A", "B", "C").forEachIndexed { index, label ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                GlassRadioButton(selected = radio == index, onClick = { radio = index }, backdrop = backdrop)
+                                Text(label, color = ink, fontSize = 13.sp)
+                            }
+                        }
+                    }
+                }
+            }
+            item(key = "catalog-28") {
+                Demo(backdrop, "28 · ScrollField · GlassScrollField") {
+                    GlassScrollField(
+                        options = listOf("自动", "低功耗", "高性能"),
+                        selectedIndex = scrollFieldIndex,
+                        onSelectedChange = { scrollFieldIndex = it },
+                        label = "渲染模式",
                         backdrop = backdrop,
-                        multiSelect = true,
-                        size = GlassComponentSize.Small,
                     )
+                }
+            }
+            item(key = "catalog-29") {
+                Demo(backdrop, "29 · SearchBars · GlassSearchBar") {
+                    GlassSearchBar(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        backdrop = backdrop,
+                        expanded = searchExpanded,
+                        onExpandedChange = { searchExpanded = it },
+                        suggestions = listOf("海沫薄荷", "钴潮", "海滩琥珀", "海藻森林"),
+                    )
+                }
+            }
+            item(key = "catalog-30") {
+                Demo(backdrop, "30 · SegmentedButtons · GlassSegmentedButtons") {
                     GlassSegmentedButtons(
-                        options = listOf("日", "周", "月"),
+                        options = listOf("轻", "中", "重"),
                         selectedIndex = segmented,
                         onSelect = { segmented = it },
                         backdrop = backdrop,
                     )
                 }
             }
-
-            // 7. Card
-            Demo(backdrop, "7 · Card · GlassCard（Filled / Elevated / Outlined）") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassCard(backdrop, Modifier.weight(1f), padding = PaddingValues(12.dp)) {
-                        Text("Filled", color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text("填充玻璃卡", color = ink.copy(alpha = 0.68f), fontSize = 11.sp)
-                    }
-                    GlassCard(backdrop, Modifier.weight(1f), variant = cn.songxukeji.glass.components.GlassCardVariant.Elevated, padding = PaddingValues(12.dp)) {
-                        Text("Elevated", color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text("投影更深", color = ink.copy(alpha = 0.68f), fontSize = 11.sp)
-                    }
+            item(key = "catalog-31") {
+                Demo(backdrop, "31 · Sliders · GlassSlider（${"%.2f".format(slider)}）") {
+                    GlassSlider(value = slider, onValueChange = { slider = it }, backdrop = backdrop)
                 }
             }
-
-            // 8. Carousel
-            Demo(backdrop, "8 · Carousel · GlassCarousel（HorizontalPager）") {
-                GlassCarousel(pageCount = 3, backdrop = backdrop) { page ->
-                    Text("第 ${page + 1} 页 · 左右滑动", color = ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            item(key = "catalog-32") {
+                Demo(backdrop, "32 · Snackbars · GlassSnackbar") {
+                    GlassSnackbar("已复制到剪贴板", backdrop, actionLabel = "撤销", onAction = {}, modifier = Modifier.fillMaxWidth())
                 }
             }
-
-            // 9. Checkboxes
-            Demo(backdrop, "9 · Checkboxes · GlassCheckbox") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GlassCheckbox(checked = checked, onCheckedChange = { checked = it }, backdrop = backdrop)
-                    Text(if (checked) "已勾选（M3E 描边动画）" else "未勾选", color = ink, fontSize = 13.sp)
-                }
-            }
-
-            // 10. Chips
-            Demo(backdrop, "10 · Chips · GlassChip（Assist / Filter / Input / Suggestion）") {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassChip("Assist", backdrop, variant = GlassChipVariant.Assist, leadingIcon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 14.dp) })
-                    GlassChip("Filter", backdrop, variant = GlassChipVariant.Filter, selected = filterSelected, onClick = { filterSelected = !filterSelected })
-                    GlassChip("Input", backdrop, variant = GlassChipVariant.Input, trailingClose = true)
-                    GlassChip("Suggestion", backdrop, variant = GlassChipVariant.Suggestion)
-                }
-            }
-
-            // 11. DatePickers
-            Demo(backdrop, "11 · DatePickers · GlassDatePicker（$dateText）") {
-                GlassDatePicker(backdrop = backdrop, onDateSelected = { y, m, d ->
-                    dateText = "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
-                })
-            }
-
-            // 12. Dialogs
-            Demo(backdrop, "12 · Dialogs · GlassDialog") {
-                SmallAction("打开对话框", backdrop) { dialogOpen = true }
-            }
-
-            // 13. Extended FAB
-            Demo(backdrop, "13 · Extended FAB · GlassExtendedFab") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassExtendedFab("新建", {}, backdrop, icon = { c -> GlyphIcon(Glyph.Add, c, size = 18.dp) })
-                    GlassExtendedFab("Large", {}, backdrop, size = GlassComponentSize.Large)
-                }
-            }
-
-            // 14. FABs
-            Demo(backdrop, "14 · FABs · GlassFab（Small / Medium / Large）") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    GlassFab({}, backdrop, size = GlassComponentSize.Small, icon = { c -> GlyphIcon(Glyph.Add, c, size = 16.dp) })
-                    GlassFab({}, backdrop, icon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 20.dp) })
-                    GlassFab({}, backdrop, size = GlassComponentSize.Large, icon = { c -> GlyphIcon(Glyph.Playground, c, size = 26.dp) })
-                }
-            }
-
-            // 15. FAB menu
-            Demo(backdrop, "15 · FloatingActionButtonMenu · GlassFabMenu") {
-                Box(Modifier.fillMaxWidth().height(if (fabMenuOpen) 190.dp else 64.dp), contentAlignment = Alignment.BottomEnd) {
-                    GlassFabMenu(
-                        backdrop = backdrop,
-                        items = listOf(
-                            GlassFabMenuItem("新建笔记", { c -> GlyphIcon(Glyph.Add, c, size = 18.dp) }) {},
-                            GlassFabMenuItem("搜索", { c -> GlyphIcon(Glyph.Search, c, size = 18.dp) }) {},
-                        ),
-                        expanded = fabMenuOpen,
-                        onExpandedChange = { fabMenuOpen = it },
-                    )
-                }
-            }
-
-            // 16. FloatingToolbars
-            Demo(backdrop, "16 · FloatingToolbars · GlassFloatingToolbar") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassFloatingToolbar(
-                        backdrop = backdrop,
-                        items = listOf(
-                            GlassToolbarItem("home", "首页", { selected -> GlyphIcon(Glyph.Home, ink.copy(alpha = if (selected) 1f else 0.72f), size = 18.dp) }, selected = toolbarSelected == 0, onClick = { toolbarSelected = 0 }),
-                            GlassToolbarItem("pal", null, { selected -> GlyphIcon(Glyph.Palettes, ink.copy(alpha = if (selected) 1f else 0.72f), size = 18.dp) }, selected = toolbarSelected == 1, onClick = { toolbarSelected = 1 }),
-                            GlassToolbarItem("use", null, { selected -> GlyphIcon(Glyph.Usage, ink.copy(alpha = if (selected) 1f else 0.72f), size = 18.dp) }, selected = toolbarSelected == 2, onClick = { toolbarSelected = 2 }),
-                        ),
-                    )
-                }
-            }
-
-            // 17. IconButtons
-            Demo(backdrop, "17 · IconButtons · GlassIconButton") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassIconButton({}, backdrop, variant = GlassButtonVariant.Filled, icon = { c -> GlyphIcon(Glyph.Add, c, size = 18.dp) })
-                    GlassIconButton({}, backdrop, variant = GlassButtonVariant.Tonal, icon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 18.dp) })
-                    GlassIconButton({}, backdrop, variant = GlassButtonVariant.Outlined, icon = { c -> GlyphIcon(Glyph.Search, c, size = 18.dp) })
-                    GlassIconButton({}, backdrop, variant = GlassButtonVariant.Text, icon = { c -> GlyphIcon(Glyph.Home, c, size = 18.dp) })
-                    GlassIconButton({}, backdrop, selected = true, icon = { c -> GlyphIcon(Glyph.Palettes, c, size = 18.dp) })
-                }
-            }
-
-            // 18. Lists
-            Demo(backdrop, "18 · Lists · GlassList / GlassListItem") {
-                GlassList(backdrop) {
-                    GlassListItem(
-                        title = "海盐玻璃卡片",
-                        supporting = "支持标题 + 辅助文案 + 前后图标",
-                        backdrop = backdrop,
-                        leadingIcon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 18.dp) },
-                        trailingIcon = { c -> Text("›", color = c, fontSize = 20.sp, fontWeight = FontWeight.Bold) },
+            item(key = "catalog-33") {
+                Demo(backdrop, "33 · SplitButtons · GlassSplitButton") {
+                    GlassSplitButton(
+                        label = "发送",
                         onClick = {},
-                    )
-                    GlassDivider(palette = palette)
-                    GlassListItem(
-                        title = "第二项",
-                        supporting = "点击有果冻按压",
-                        backdrop = backdrop,
-                        leadingIcon = { c -> GlyphIcon(Glyph.Usage, c, size = 18.dp) },
-                        onClick = {},
-                    )
-                }
-            }
-
-            // 19. LoadingIndicators
-            Demo(backdrop, "19 · LoadingIndicators · GlassLoadingIndicator") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    GlassLoadingIndicator(backdrop, size = 36.dp)
-                    GlassLoadingIndicator(backdrop, size = 48.dp)
-                    GlassLoadingIndicator(backdrop, size = 64.dp)
-                    Text("MaterialShapes 连续变形", color = ink.copy(alpha = 0.7f), fontSize = 12.sp)
-                }
-            }
-
-            // 20. Menus
-            Demo(backdrop, "20 · Menus · GlassDropdownMenu（含嵌套子菜单）") {
-                Box(Modifier.fillMaxWidth()) {
-                    SmallAction("打开菜单", backdrop) { menuOpen = true }
-                    GlassDropdownMenu(
-                        expanded = menuOpen,
-                        onDismissRequest = { menuOpen = false },
-                        items = listOf(
-                            GlassMenuItem("复制", leadingIcon = { Text("⧉", color = ink) }, onClick = {}),
-                            GlassMenuItem("分享", onClick = {}),
-                            GlassMenuItem(
-                                text = "更多选项",
-                                children = listOf(
-                                    GlassMenuItem("另存为", onClick = {}),
-                                    GlassMenuItem("导出", onClick = {}),
-                                ),
-                            ),
+                        menuItems = listOf(
+                            GlassMenuItem("定时发送", onClick = {}),
+                            GlassMenuItem("保存草稿", onClick = {}),
                         ),
                         backdrop = backdrop,
-                        modifier = Modifier.padding(top = 52.dp),
                     )
                 }
             }
-
-            // 21. NavigationBar
-            Demo(backdrop, "21 · NavigationBar · GlassNavigationBar") {
-                GlassNavigationBar(items = navItems, selectedIndex = nav, onSelect = { nav = it }, backdrop = backdrop, modifier = Modifier.fillMaxWidth())
+            item(key = "catalog-34") {
+                Demo(backdrop, "34 · Switches · GlassSwitch") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GlassSwitch(checked = switchOn, onCheckedChange = { switchOn = it }, backdrop = backdrop)
+                        Text(if (switchOn) "已开启" else "已关闭", color = ink, fontSize = 13.sp)
+                    }
+                }
             }
-
-            // 22. NavigationDrawer
-            Demo(backdrop, "22 · NavigationDrawer · GlassNavigationDrawer") {
-                SmallAction("打开抽屉", backdrop) { drawerOpen = true }
+            item(key = "catalog-35") {
+                Demo(backdrop, "35 · Tabs · GlassTabs（Primary / Secondary）") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassTabs(listOf("概览", "详情", "设置"), tab, { tab = it }, backdrop = backdrop)
+                        GlassTabs(listOf("Primary", "Secondary"), secondaryTab, { secondaryTab = it }, backdrop = backdrop, variant = GlassTabsVariant.Secondary)
+                    }
+                }
             }
-
-            // 23. NavigationRail
-            Demo(backdrop, "23 · NavigationRail · GlassNavigationRail") {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GlassNavigationRail(
-                        items = navItems.take(3),
-                        selectedIndex = nav.coerceAtMost(2),
-                        onSelect = { nav = it },
+            item(key = "catalog-36") {
+                Demo(backdrop, "36 · TextFields · GlassTextField") {
+                    GlassTextField(
+                        value = textValue,
+                        onValueChange = { textValue = it },
+                        label = "标题",
+                        placeholder = "输入文字…",
+                        leadingIcon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 16.dp) },
                         backdrop = backdrop,
                     )
-                    Text("Rail 适合宽屏 / 平板", color = ink.copy(alpha = 0.7f), fontSize = 12.sp)
                 }
             }
-
-            // 24. NavigationSuiteScaffold
-            Demo(backdrop, "24 · NavigationSuiteScaffold · GlassNavigationSuiteScaffold") {
-                Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(18.dp)).background(palette.tint.copy(alpha = 0.18f))) {
-                    GlassNavigationSuiteScaffold(
-                        items = navItems,
-                        selectedIndex = nav,
-                        onSelect = { nav = it },
+            item(key = "catalog-37") {
+                Demo(backdrop, "37 · TimePickers · GlassTimePicker") {
+                    GlassTimePicker(hour = hour, minute = minute, onTimeChange = { h, m -> hour = h; minute = m }, backdrop = backdrop)
+                }
+            }
+            item(key = "catalog-38") {
+                Demo(backdrop, "38 · ToggleButtons · GlassToggleButton（选中变方形）") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassToggleButton("加粗", toggle, { toggle = it }, backdrop = backdrop, leadingIcon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 16.dp) })
+                        Text(if (toggle) "已选中：胶囊→方角形变" else "未选中：胶囊", color = ink.copy(alpha = 0.72f), fontSize = 12.sp)
+                    }
+                }
+            }
+            item(key = "catalog-39") {
+                Demo(backdrop, "39 · Tooltips · GlassTooltip（点击切换 / 长按显示）") {
+                    GlassTooltip(text = "提示：M3E 淡入气泡", backdrop = backdrop) {
+                        GlassButton("点我看提示", {}, backdrop, variant = GlassButtonVariant.Tonal, size = GlassComponentSize.Small)
+                    }
+                }
+            }
+            item(key = "catalog-40") {
+                Demo(backdrop, "40 · TopAppBar · GlassTopAppBar（Large 变体）") {
+                    GlassTopAppBar(
+                        title = "海盐玻璃",
                         backdrop = backdrop,
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("内容区（<600dp 显示底部导航栏）", color = ink, fontSize = 12.sp)
-                        }
-                    }
-                }
-            }
-
-            // 25. ProgressIndicators
-            Demo(backdrop, "25 · ProgressIndicators · 线性 / 圆形 / 波浪") {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GlassLinearProgressIndicator(0.62f, palette = palette)
-                    GlassLinearProgressIndicator(null, palette = palette)
-                    GlassLinearProgressIndicator(0.7f, wavy = true, palette = palette)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        GlassCircularProgressIndicator(0.7f, palette = palette)
-                        GlassCircularProgressIndicator(null, palette = palette)
-                        GlassCircularProgressIndicator(0.65f, wavy = true, palette = palette)
-                    }
-                }
-            }
-
-            // 26. PullToRefresh
-            Demo(backdrop, "26 · PullToRefreshIndicators · GlassPullToRefreshBox") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "下拉刷新盒子使用 NestedScroll：内部列表到顶后继续下拉累积距离，超过阈值松手触发 onRefresh；向上滚动不拦截。",
-                        color = ink.copy(alpha = 0.72f),
-                        fontSize = 11.sp,
-                        lineHeight = 16.sp,
+                        variant = GlassTopAppBarVariant.Large,
+                        navigationIcon = {
+                            GlassIconButton({}, backdrop, variant = GlassButtonVariant.Text, icon = { c -> GlyphIcon(Glyph.Home, c, size = 18.dp) })
+                        },
+                        actions = {
+                            GlassIconButton({}, backdrop, variant = GlassButtonVariant.Tonal, icon = { c -> GlyphIcon(Glyph.Search, c, size = 18.dp) })
+                        },
                     )
-                    SmallAction("打开全屏下拉刷新演示", backdrop) { refreshDemoOpen = true }
                 }
             }
-
-            // 27. RadioButtons
-            Demo(backdrop, "27 · RadioButtons · GlassRadioButton") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    listOf("A", "B", "C").forEachIndexed { index, label ->
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            GlassRadioButton(selected = radio == index, onClick = { radio = index }, backdrop = backdrop)
-                            Text(label, color = ink, fontSize = 13.sp)
+            item(key = "catalog-41") {
+                Demo(backdrop, "41 · Transitions · GlassAnimatedContent") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassAnimatedContent(targetState = transitionState, modifier = Modifier.height(44.dp)) { state ->
+                            Box(
+                                Modifier.clip(RoundedCornerShape(14.dp)).background(palette.tint.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("页面 $state · M3E 淡入 + 滑动", color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            }
                         }
+                        GlassButton("切换状态", { transitionState = (transitionState + 1) % 4 }, backdrop, variant = GlassButtonVariant.Tonal, size = GlassComponentSize.Small)
                     }
                 }
             }
-
-            // 28. ScrollField
-            Demo(backdrop, "28 · ScrollField · GlassScrollField") {
-                GlassScrollField(
-                    options = listOf("自动", "低功耗", "高性能"),
-                    selectedIndex = scrollFieldIndex,
-                    onSelectedChange = { scrollFieldIndex = it },
-                    label = "渲染模式",
-                    backdrop = backdrop,
-                )
-            }
-
-            // 29. SearchBars
-            Demo(backdrop, "29 · SearchBars · GlassSearchBar") {
-                GlassSearchBar(
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it },
-                    backdrop = backdrop,
-                    expanded = searchExpanded,
-                    onExpandedChange = { searchExpanded = it },
-                    suggestions = listOf("海沫薄荷", "钴潮", "海滩琥珀", "海藻森林"),
-                )
-            }
-
-            // 30. SegmentedButtons
-            Demo(backdrop, "30 · SegmentedButtons · GlassSegmentedButtons") {
-                GlassSegmentedButtons(
-                    options = listOf("轻", "中", "重"),
-                    selectedIndex = segmented,
-                    onSelect = { segmented = it },
-                    backdrop = backdrop,
-                )
-            }
-
-            // 31. Sliders
-            Demo(backdrop, "31 · Sliders · GlassSlider（${"%.2f".format(slider)}）") {
-                GlassSlider(value = slider, onValueChange = { slider = it }, backdrop = backdrop)
-            }
-
-            // 32. Snackbars
-            Demo(backdrop, "32 · Snackbars · GlassSnackbar") {
-                GlassSnackbar("已复制到剪贴板", backdrop, actionLabel = "撤销", onAction = {}, modifier = Modifier.fillMaxWidth())
-            }
-
-            // 33. SplitButtons
-            Demo(backdrop, "33 · SplitButtons · GlassSplitButton") {
-                GlassSplitButton(
-                    label = "发送",
-                    onClick = {},
-                    menuItems = listOf(
-                        GlassMenuItem("定时发送", onClick = {}),
-                        GlassMenuItem("保存草稿", onClick = {}),
-                    ),
-                    backdrop = backdrop,
-                )
-            }
-
-            // 34. Switches
-            Demo(backdrop, "34 · Switches · GlassSwitch") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GlassSwitch(checked = switchOn, onCheckedChange = { switchOn = it }, backdrop = backdrop)
-                    Text(if (switchOn) "已开启" else "已关闭", color = ink, fontSize = 13.sp)
-                }
-            }
-
-            // 35. Tabs
-            Demo(backdrop, "35 · Tabs · GlassTabs（Primary / Secondary）") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassTabs(listOf("概览", "详情", "设置"), tab, { tab = it }, backdrop = backdrop)
-                    GlassTabs(listOf("Primary", "Secondary"), secondaryTab, { secondaryTab = it }, backdrop = backdrop, variant = GlassTabsVariant.Secondary)
-                }
-            }
-
-            // 36. TextFields
-            Demo(backdrop, "36 · TextFields · GlassTextField") {
-                GlassTextField(
-                    value = textValue,
-                    onValueChange = { textValue = it },
-                    label = "标题",
-                    placeholder = "输入文字…",
-                    leadingIcon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 16.dp) },
-                    backdrop = backdrop,
-                )
-            }
-
-            // 37. TimePickers
-            Demo(backdrop, "37 · TimePickers · GlassTimePicker") {
-                GlassTimePicker(hour = hour, minute = minute, onTimeChange = { h, m -> hour = h; minute = m }, backdrop = backdrop)
-            }
-
-            // 38. ToggleButtons
-            Demo(backdrop, "38 · ToggleButtons · GlassToggleButton（选中变方形）") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassToggleButton("加粗", toggle, { toggle = it }, backdrop = backdrop, leadingIcon = { c -> GlyphIcon(Glyph.Sparkle, c, size = 16.dp) })
-                    Text(if (toggle) "已选中：胶囊→方角形变" else "未选中：胶囊", color = ink.copy(alpha = 0.72f), fontSize = 12.sp)
-                }
-            }
-
-            // 39. Tooltips
-            Demo(backdrop, "39 · Tooltips · GlassTooltip（点击切换 / 长按显示）") {
-                GlassTooltip(text = "提示：M3E 淡入气泡", backdrop = backdrop) {
-                    GlassButton("点我看提示", {}, backdrop, variant = GlassButtonVariant.Tonal, size = GlassComponentSize.Small)
-                }
-            }
-
-            // 40. TopAppBar
-            Demo(backdrop, "40 · TopAppBar · GlassTopAppBar（Large 变体）") {
-                GlassTopAppBar(
-                    title = "海盐玻璃",
-                    backdrop = backdrop,
-                    variant = GlassTopAppBarVariant.Large,
-                    navigationIcon = {
-                        GlassIconButton({}, backdrop, variant = GlassButtonVariant.Text, icon = { c -> GlyphIcon(Glyph.Home, c, size = 18.dp) })
-                    },
-                    actions = {
-                        GlassIconButton({}, backdrop, variant = GlassButtonVariant.Tonal, icon = { c -> GlyphIcon(Glyph.Search, c, size = 18.dp) })
-                    },
-                )
-            }
-
-            // 41. Transitions
-            Demo(backdrop, "41 · Transitions · GlassAnimatedContent") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassAnimatedContent(targetState = transitionState, modifier = Modifier.height(44.dp)) { state ->
-                        Box(
-                            Modifier.clip(RoundedCornerShape(14.dp)).background(palette.tint.copy(alpha = 0.3f)).padding(horizontal = 16.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text("页面 $state · M3E 淡入 + 滑动", color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                    GlassButton("切换状态", { transitionState = (transitionState + 1) % 4 }, backdrop, variant = GlassButtonVariant.Tonal, size = GlassComponentSize.Small)
-                }
-            }
-
-            Spacer(Modifier.height(30.dp))
-        }
+}
 
         // 全屏模态层放在根 Box，避免被目录卡片/滚动区域裁剪
         GlassBottomSheet(visible = sheetOpen, onDismissRequest = { sheetOpen = false }, backdrop = backdrop) {
@@ -770,12 +777,19 @@ fun GlassComponentCatalog(onBack: () -> Unit) {
 
 @Composable
 private fun Demo(
-    backdrop: GlassBackdrop,
+    @Suppress("UNUSED_PARAMETER") backdrop: GlassBackdrop,
     title: String,
     content: @Composable () -> Unit,
 ) {
     val palette = GlassTheme.palette
-    GlassCard(backdrop = backdrop, modifier = Modifier.fillMaxWidth(), padding = PaddingValues(14.dp)) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(palette.tint.copy(alpha = 0.13f))
+            .border(1.dp, palette.rim.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
+            .padding(14.dp),
+    ) {
         Text(title, color = palette.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
         content()

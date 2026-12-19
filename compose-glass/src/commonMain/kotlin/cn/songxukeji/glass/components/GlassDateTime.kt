@@ -123,12 +123,8 @@ fun GlassDatePicker(
                         Box(Modifier.weight(1f).height(36.dp), contentAlignment = Alignment.Center) {
                             if (d in 1..days) {
                                 val selected = d == day
-                                val interaction = remember(d, selected) { MutableInteractionSource() }
-                                val labelColor by animateColorAsState(
-                                    targetValue = if (selected) deep.ink else ink,
-                                    animationSpec = glassMotionSpec(GlassMotion.expressiveFastEffects()),
-                                    label = "dayColor",
-                                )
+                                val interaction = remember { MutableInteractionSource() }
+                                val labelColor = if (selected) deep.ink else ink
                                 Box(
                                     modifier = Modifier
                                         .size(32.dp)

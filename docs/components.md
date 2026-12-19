@@ -2,7 +2,13 @@
 
 `cn.songxukeji.glass.components` 提供 **46 个公开 `Glass*` composable**，按官方 Compose Material 3 Catalog 的 **41 个组件分类**逐一实现，其中包含 Material 3 Expressive（M3E）新增的 ButtonGroup、SplitButton、ToggleButton、FloatingToolbar、FAB Menu、Wavy Progress、LoadingIndicator（MaterialShapes 变形）、Short 风格导航、Large TopAppBar 布局等。
 
-所有组件都建立在 `Modifier.seaGlass` 海盐玻璃材质之上，并复用：
+所有组件都经由 `Modifier.seaGlass` 渲染，按控件大小自动分层：
+
+- **小控件**（按钮 / 芯片 / 图标按钮 / 输入框 / 列表项 / 工具栏项等）使用 `compactSurface()` 轻量材质：不采样 backdrop、不叠模糊/折射/投影，直接画 Oklab 渐变染色 + 亮边，也不创建 `RuntimeShader` 与离屏层
+- **大表面**（卡片 / 顶栏 / 底栏 / 导航栏 / 弹窗 / 抽屉 / 日期卡 / 轮播 / 菜单）使用 `cardSurface()`：保留 backdrop 模糊 + RuntimeShader + 阴影，默认关闭折射/色散
+- 带显式阴影的 FAB / Extended FAB 仍走 backdrop 采样 + 投影（无模糊/折射）
+
+所有组件复用：
 
 - `GlassTheme.palette` / `GlassTheme.style`（可逐组件覆盖 `palette`、`style`）
 - Tideglass 果冻按压 `Modifier.glassJellyPress`（按宽度自动选 S / M / L 档、触点 origin、dent/peel 关键帧、6% tint）
@@ -116,6 +122,15 @@ MaterialExpressiveTheme(
 | Wavy / loading progress | `GlassLinearProgressIndicator(wavy = true)`、`GlassCircularProgressIndicator(wavy = true)`、`GlassLoadingIndicator`（`GlassMorphShape` 驱动 M3E `MaterialShapes` Morph） |
 | Expressive top app bar | `GlassTopAppBar` Medium / Large 布局 |
 | Expressive motion | 组件选中态、圆角 morph、菜单 / 弹层 / 页面切换统一走 `GlassMotion` 弹簧；减少动效统一由 `LocalGlassMotionEnabled` 驱动 |
+
+## 性能约定
+
+- 组件目录使用 `LazyColumn`，只组合屏幕附近的示例；示例卡片本身是普通半透明面板，避免「玻璃里再叠几十块玻璃」。
+- 组件层的 `deepButton()` / `tonalButton()` / `subtleSurface()` 都会先经过 `compactSurface()`：`frostRadius = 0`、折射/色散 = 0、`shadowAlpha = 0`、`saturation = 1`。`Modifier.seaGlass` 检测到这类样式后直接走 `drawFallbackSurface` 轻量路径，跳过 Backdrop 离屏层与 RuntimeShader 创建。
+- `cardSurface()` 保留 12dp 背景模糊（Backdrop + RuntimeShader）与阴影，但把折射/色散归零；适合一屏不超过数个的大面板。
+- 列表 / 网格里大量重复的交互控件请用 `compactSurface()` 系样式，或直接用 `GlassTheme` 的调色板绘制普通半透明表面；不要把带模糊的玻璃放进滚动列表项。
+- 不确定态进度条与 LoadingIndicator 只在可见时持续动画；确定态进度条不启动无限动画。
+- 新增组件时如需 backdrop 模糊/阴影，请确认每屏实时模糊层数预算（Tideglass 建议 ≤6），并优先让默认样式走轻量路径。
 
 ## 范围与行为说明
 
