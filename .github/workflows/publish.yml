@@ -1,0 +1,78 @@
+name: Publish to Maven Central
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: Approved non-snapshot release version (X.Y.Z); dispatch on tag vX.Y.Z
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-maven-central
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify and publish the approved release
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify version, tag, and publication coordinates
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          version = os.environ['RELEASE_VERSION']
+          if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
+              raise SystemExit('release_version must be a non-snapshot X.Y.Z version.')
+          tag = f'v{version}'
+          if os.environ.get('GITHUB_REF_TYPE') != 'tag' or os.environ.get('GITHUB_REF_NAME') != tag:
+              raise SystemExit(f'Dispatch this workflow against tag {tag}.')
+          props = {}
+          for raw in Path('gradle.properties').read_text().splitlines():
+              line = raw.strip()
+              if line and not line.startswith('#'):
+                  key, _, value = line.partition('=')
+                  props[key.strip()] = value.strip()
+          if props.get('VERSION_NAME') != version:
+              raise SystemExit(f"VERSION_NAME ({props.get('VERSION_NAME')}) != {version}")
+          if props.get('GROUP') != 'cn.songxukeji.glass':
+              raise SystemExit('Publication must use the verified cn.songxukeji.glass namespace.')
+          print(f'Approved candidate: cn.songxukeji.glass:compose-glass:{version}, tag {tag}')
+          PY
+
+      - uses: actions/setup-java@v6.0.1
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
+
+      - name: Test and build the sample
+        run: ./gradlew :compose-glass:desktopTest :sample:assembleDebug --console=plain
+
+      - name: Publish and release to Maven Central
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+        run: ./gradlew :compose-glass:publishAndReleaseToMavenCentral --console=plain

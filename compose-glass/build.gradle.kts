@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+
 plugins {
     alias(libs.plugins.android.multiplatform.library)
     alias(libs.plugins.kotlin.multiplatform)
@@ -6,8 +8,8 @@ plugins {
     alias(libs.plugins.maven.publish)
 }
 
-group = "cn.songxukeji.glass"
-version = "0.1.0"
+group = providers.gradleProperty("GROUP").get()
+version = providers.gradleProperty("VERSION_NAME").get()
 
 kotlin {
     android {
@@ -28,6 +30,19 @@ kotlin {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
         }
+    }
+
+    // iOS targets only on macOS (or when explicitly enabled); Kotlin/Native cross-compilation is unsupported on Windows.
+    val enableIos = providers.gradleProperty("glass.ios").orNull?.toBoolean()
+        ?: System.getProperty("os.name").startsWith("Mac", ignoreCase = true)
+    if (enableIos) {
+        iosArm64()
+        iosSimulatorArm64()
+    }
+
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+        browser()
     }
 
     applyDefaultHierarchyTemplate()
@@ -61,7 +76,9 @@ tasks.withType<Test>().configureEach {
 }
 
 mavenPublishing {
-    coordinates("cn.songxukeji.glass", "compose-glass", "0.1.0")
+    coordinates(artifactId = "compose-glass")
+    publishToMavenCentral(automaticRelease = true)
+    signAllPublications()
 
     pom {
         name.set("Compose Glass")
