@@ -62,6 +62,7 @@ fun HomePage(
     forceFallback: Boolean,
     onOpenPalettes: () -> Unit,
     onOpenPlayground: () -> Unit,
+    onOpenCatalog: () -> Unit,
     onOpenTideglass: (TideglassScene) -> Unit,
 ) {
     val palette = GlassTheme.palette
@@ -129,6 +130,31 @@ fun HomePage(
                     forceFallback = forceFallback,
                 )
             }
+        }
+
+        GlassPanel(
+            backdrop = backdrop,
+            modifier = Modifier.fillMaxWidth(),
+            style = style.copy(cornerRadius = 26.dp),
+            palette = palette,
+            shape = RoundedCornerShape(26.dp),
+            forceFallback = forceFallback,
+        ) {
+            Text("M3E 玻璃组件库", color = palette.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "对照 Compose Material 3 Catalog 的 41 类组件：按钮、输入、导航、反馈与过渡",
+                color = palette.ink.copy(alpha = 0.72f),
+                fontSize = 11.sp,
+            )
+            Spacer(Modifier.height(10.dp))
+            GlassPill(
+                backdrop = backdrop,
+                text = "打开组件目录（41）",
+                palette = palette,
+                forceFallback = forceFallback,
+                onClick = onOpenCatalog,
+            )
         }
 
         GlassPanel(

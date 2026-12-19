@@ -58,6 +58,7 @@ import cn.songxukeji.glass.glassBackdrop
 import cn.songxukeji.glass.glassJellyPress
 import cn.songxukeji.glass.glassMotionSpec
 import cn.songxukeji.glass.rememberGlassBackdrop
+import cn.songxukeji.glass.sample.ui.catalog.GlassComponentCatalog
 import cn.songxukeji.glass.sample.ui.pages.HomePage
 import cn.songxukeji.glass.sample.ui.pages.PalettePage
 import cn.songxukeji.glass.sample.ui.pages.PlaygroundPage
@@ -80,6 +81,7 @@ fun GalleryApp() {
     var page by remember { mutableStateOf(GalleryPage.Home) }
     var paletteIndex by remember { mutableIntStateOf(0) }
     var tideglassScene by remember { mutableStateOf<TideglassScene?>(null) }
+    var catalogOpen by remember { mutableStateOf(false) }
     var dynamicColor by remember { mutableStateOf(false) }
     var m3Role by remember { mutableStateOf(GlassColorRole.Primary) }
     var reducedMotion by remember { mutableStateOf(false) }
@@ -136,6 +138,10 @@ fun GalleryApp() {
                     shadowAlpha = 0.16f,
                 ),
             ) {
+                if (catalogOpen) {
+                    BackHandler { catalogOpen = false }
+                    GlassComponentCatalog(onBack = { catalogOpen = false })
+                } else {
                 Box(Modifier.fillMaxSize()) {
                     GalleryBackground(
                         modifier = Modifier
@@ -167,6 +173,7 @@ fun GalleryApp() {
                                 forceFallback = false,
                                 onOpenPalettes = { page = GalleryPage.Palettes },
                                 onOpenPlayground = { page = GalleryPage.Playground },
+                                onOpenCatalog = { catalogOpen = true },
                                 onOpenTideglass = { tideglassScene = it },
                             )
 
@@ -210,6 +217,7 @@ fun GalleryApp() {
                         onSelect = { page = it },
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
+                }
                 }
             }
         }

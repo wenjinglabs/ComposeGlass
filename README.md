@@ -22,7 +22,8 @@ Tumbled 预设（seeded 磨圆轮廓，`tumble = 0.055`）：
 - **M3E 动效与材质反馈**：`GlassMotion` 提供与 `androidx.compose.material3` 1.5.0 `MotionScheme` 一致的弹簧 token；`Modifier.glassPress`（M3E 按压缩放回弹）与 `Modifier.glassJellyPress`（Tideglass dent/peel 果冻按压：按下压扁 + 松手弹性回弹）；sample 用 `MaterialExpressiveTheme(motionScheme = MotionScheme.expressive())`，页面切换、选中态、MaterialShapes morph 均使用对应弹簧。
 - **Material You 动态色**：`GlassPalette.fromColorScheme(colorScheme, role)` / `rememberGlassPalette(role)` 从 M3 `ColorScheme`（含 Android 12+ `dynamicLightColorScheme`）的 Primary / Secondary / Tertiary / SurfaceContainer 角色派生海盐调色板。
 - **M3E 形状变形**：sample Usage 页提供 `MaterialShapes.Circle ↔ Cookie9Sided` 的 `Morph` 玻璃控件（`MaterialMorphShape` + 空间弹簧）。
-- **Gallery 示例**：`sample` 模块是对标 M3 Expressive gallery 的 Android 演示应用，并内置 Tideglass 素材图复刻界面。
+- **41 类玻璃组件（46 个公开 `Glass*` composable）**：`cn.songxukeji.glass.components` 按官方 Compose Material 3 Catalog 的 41 个分类逐一实现：按钮 / 按钮组 / 分裂按钮 / 切换按钮 / FAB 与 FAB 菜单 / 悬浮工具栏 / 卡片 / 列表 / 菜单 / 底部与侧边抽屉 / 对话框 / 文本框 / 搜索栏 / 滚动字段 / 日期与时间选择 / 复选框 / 单选框 / 开关 / 滑杆 / 芯片 / 分段按钮 / 标签页 / Badge / Snackbar / Tooltip / 顶部与底部 App Bar / 导航栏 / 导航轨 / 抽屉 / 自适应导航脚手架 / 进度与 LoadingIndicator（MaterialShapes 连续变形）/ 下拉刷新 / 转场。完整清单与用法见 [docs/components.md](docs/components.md)。
+- **Gallery 示例**：`sample` 模块是对标 M3 Expressive gallery 的 Android 演示应用，内置「M3E 玻璃组件目录（41 个）」全屏页面，并包含 Tideglass 素材图复刻界面。
 
 ## 与其它库的定位对比
 
@@ -33,7 +34,7 @@ Tumbled 预设（seeded 磨圆轮廓，`tumble = 0.055`）：
 | 海盐外观（调色板/颗粒/磨圆轮廓） | ✅ | ✅ | ✅（M3 设计系统） | ❌（液态玻璃） | ❌（模糊/液态玻璃） |
 | 真实背景采样 + 模糊 | ✅（Backdrop） | ❌ 不采样背景 | ⚠️ 可选 Haze 模块 | ✅ | ✅ |
 | 边缘折射 / 色散 | ✅（规整圆角矩形；`tumble>0` 跳过） | ❌ | ❌ | ✅ | Haze Glass / Cloudy lens |
-| 高层组件 | ❌（仅材质核心 + gallery 用法示例） | Button / Surface | 全套 M3 组件 | ❌ | 部分 |
+| 高层组件 | ✅ 41 类（46 个 `Glass*` composable，覆盖 Compose M3 Catalog 与 M3E 新增组件） | Button / Surface | 全套 M3 组件 | ❌ | 部分 |
 | KMP 平台 | Android / JVM / WasmJs（编译验证）；iOS 目标仅 macOS 构建启用 | Android / JVM / iOS | Android / JVM / iOS / Wasm | Android / JVM / iOS / macOS / JS / Wasm | Android / iOS / JVM / Wasm |
 | 发布 | Maven Central 配置 + 签名就绪，待首次发布（当前 `publishToMavenLocal`） | Maven Central 0.1.0 | Maven Central 0.2.0 / 0.3.0-alpha01 | Maven Central 2.0.2 | Maven Central |
 | 许可 | Apache-2.0 | Apache-2.0 | Apache-2.0 | Apache-2.0 | Apache-2.0 |
@@ -96,6 +97,26 @@ GlassTheme(palette = GlassPalette.CobaltTide, style = GlassStyle.Regular) {
 ```
 
 `Modifier.seaGlass` 参数：`backdrop`（必填）、`style = GlassTheme.style`、`palette = GlassTheme.palette`、`shape = RoundedCornerShape(style.cornerRadius)`、`forceFallback = false`。
+
+### 玻璃组件（41 类）
+
+```kotlin
+GlassTheme(palette = GlassPalette.SeafoamMint) {
+    GlassCard(backdrop = backdrop, modifier = Modifier.fillMaxWidth()) {
+        GlassTextField(value = query, onValueChange = { query = it }, label = "标题", backdrop = backdrop)
+        GlassButton(text = "应用", onClick = { apply() }, backdrop = backdrop)
+        GlassButtonGroup(
+            options = listOf("复制", "收藏", "分享"),
+            selectedIndices = selected,
+            onSelectedChange = { selected = it },
+            multiSelect = true,
+            backdrop = backdrop,
+        )
+    }
+}
+```
+
+全部 41 个分类与对应 API 见 [docs/components.md](docs/components.md)；示例 App 的「M3E 玻璃组件目录（41 个）」可滚动查看每个组件的交互效果。
 
 ### 动效（M3 Expressive MotionScheme）
 
@@ -243,12 +264,23 @@ adb install -r sample/build/outputs/apk/debug/sample-debug.apk
 adb shell am start -n cn.songxukeji.glass.sample/.MainActivity
 ```
 
-- **Home**：顶栏、hero 玻璃卡、8 套调色板迷你预览、三步接入代码、深色预演
+- **Home**：顶栏、hero 玻璃卡、入口卡（M3E 组件目录 41 / Tideglass 场景复刻 / 8 套调色板 / 接入代码 / 深色预演）、三步接入代码、深色预演
 - **Palettes**：8 张调色板玻璃卡，点击切换全局主题
 - **Playground**：7 个预设（含 Reference/Tumbled/Quiet）、调色板切换、光学参数滑杆、色散与「模拟退化」开关
 - **Usage**：卡片、胶囊/标签、按钮、搜索栏、列表项、悬浮 Tab 栏、FAB、弹层卡片、圆形与 `CutCornerShape` 退化示例
+- **M3E 玻璃组件目录（41 类）**：从 Home 的「打开组件目录（41）」进入，全屏滚动展示 1–41 全部组件；底部抽屉 / 侧边抽屉 / 对话框 / 导航抽屉放在根 Box 全屏显示；第 26 项打开全屏下拉刷新列表（`GlassPullToRefreshBox` + `NestedScroll`），支持真实下拉触发、3 秒后自动结束
 
-已在雷电模拟器 14 新建实例 `ComposeGlass`（Android 14 / API 34）上逐页验证，见 [验证记录](docs/verification/2026-12-19-ldplayer.md)。
+已在雷电模拟器 14 新建实例 `ComposeGlass`（Android 14 / API 34）与 `ComposeGlass2`（`emulator-5580`）上逐页验证，见 [验证记录](docs/verification/2026-12-19-ldplayer.md)。
+
+### M3E 玻璃组件目录
+
+| 目录顶部（1–4） | 中部（交互控件） | 弹层（全屏根 Box） |
+|---|---|---|
+| ![Catalog Top](docs/verification/38-catalog-top.png) | ![Catalog Mid](docs/verification/39-catalog-mid.png) | ![Dialog](docs/verification/40-catalog-dialog.png) |
+
+| Tooltip | 下拉刷新（触发中） | 下拉刷新（刷新中） |
+|---|---|---|
+| ![Tooltip](docs/verification/41-catalog-tooltip.png) | ![PullToRefresh](docs/verification/43-catalog-pullrefresh-open.png) | ![Refreshing](docs/verification/44-catalog-pullrefresh-refreshing.png) |
 
 ### Tideglass 场景复刻
 
@@ -270,6 +302,7 @@ Home 页的「Tideglass 场景复刻」可全屏打开三个按 [Tideglass Stand
 - 每块玻璃用 `SeaGlassDrawCache` 复用 Path / 角半径 / Oklab 数组，不在 draw 回调里每帧分配
 - 示例背景保持静止，避免 backdrop 图层每帧重录带动所有玻璃重绘；小控件使用更小的模糊半径，嵌套迷你卡关闭模糊（遵循 Tideglass「每屏 live blur 预算有限、不要处处模糊」规则）
 - 拖动 Playground 滑杆时状态只留在本页，避免整页重组
+- 进度指示器仅不确定态运行动画，确定态静态绘制；下拉刷新只在内部滚动到顶且向下过卷时消耗事件，不拦截正常列表滑动
 
 ## 开发与测试
 
@@ -288,6 +321,7 @@ CI（`.github/workflows/ci.yml`）在 push/PR 时执行桌面测试、Wasm 编�
 
 - 设计 spec：`docs/superpowers/specs/2026-12-19-compose-glass-design.md`
 - 实现计划：`docs/superpowers/plans/2026-12-19-compose-glass.md`
+- 玻璃组件清单（41 类）：`docs/components.md`
 - 使用规范：`docs/usage-guidelines.md`
 - 发布说明：`docs/publishing.md`
 - 雷电模拟器验证记录：`docs/verification/2026-12-19-ldplayer.md`
