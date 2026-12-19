@@ -3,6 +3,7 @@ package cn.songxukeji.glass.sample.ui.pages
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import cn.songxukeji.glass.sample.ui.Glyph
 import cn.songxukeji.glass.sample.ui.GlyphIcon
 import cn.songxukeji.glass.sample.ui.PaletteEntries
 import cn.songxukeji.glass.sample.ui.hexArgb
+import cn.songxukeji.glass.sample.ui.tideglass.TideglassScene
 import cn.songxukeji.glass.seaGlass
 
 private const val QuickStartCode = """val backdrop = rememberGlassBackdrop()
@@ -60,6 +62,7 @@ fun HomePage(
     forceFallback: Boolean,
     onOpenPalettes: () -> Unit,
     onOpenPlayground: () -> Unit,
+    onOpenTideglass: (TideglassScene) -> Unit,
 ) {
     val palette = GlassTheme.palette
     val style = GlassTheme.style
@@ -194,6 +197,38 @@ fun HomePage(
                             )
                         }
                     }
+                }
+            }
+        }
+
+        GlassPanel(
+            backdrop = backdrop,
+            modifier = Modifier.fillMaxWidth(),
+            style = style.copy(cornerRadius = 26.dp),
+            palette = palette,
+            shape = RoundedCornerShape(26.dp),
+            forceFallback = forceFallback,
+        ) {
+            Text("Tideglass 场景复刻", color = palette.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "按 Tideglass Standard 素材图复刻：Fitness / Messages / Smart home",
+                color = palette.ink.copy(alpha = 0.72f),
+                fontSize = 11.sp,
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TideglassScene.entries.forEach { scene ->
+                    GlassPill(
+                        backdrop = backdrop,
+                        text = scene.label,
+                        palette = palette,
+                        forceFallback = forceFallback,
+                        onClick = { onOpenTideglass(scene) },
+                    )
                 }
             }
         }

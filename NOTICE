@@ -32,3 +32,11 @@ This product includes software developed as part of the following projects:
 5. kyant0/shapes
    - Artifact: io.github.kyant0:shapes:1.2.1
    - License: Apache License 2.0
+
+6. Tideglass Standard (cocaina999/Tideglass-standard)
+   - URL: https://github.com/cocaina999/Tideglass-standard
+   - License: MIT License
+   - Usage rules referenced in docs/usage-guidelines.md; brand colors (kelly / lavender / amber)
+     and the Fitness / Messages / Smart home layouts in the sample app's Tideglass replica screens
+     are recreated from its kit/tideglass-presets.css, demo pages, and docs/assets images.
+     All rendering in the replica is implemented with this project's own Compose Glass API.

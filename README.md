@@ -177,6 +177,20 @@ adb shell am start -n cn.songxukeji.glass.sample/.MainActivity
 
 已在雷电模拟器 14 新建实例 `ComposeGlass`（Android 14 / API 34）上逐页验证，见 [验证记录](docs/verification/2026-12-19-ldplayer.md)。
 
+### Tideglass 场景复刻
+
+Home 页的「Tideglass 场景复刻」可全屏打开三个按 [Tideglass Standard](https://github.com/cocaina999/Tideglass-standard) 素材图复刻的界面（全部玻璃由本库 `Modifier.seaGlass` 绘制，配色取自其 `kit/tideglass-presets.css` 的 kelly / lavender / amber 三个品牌预设）：
+
+| Fitness · Tern | Messages · Shoal | Smart home · Hearth |
+|---|---|---|
+| ![Fitness](docs/verification/16-tideglass-fitness.png) | ![Messages](docs/verification/18-tideglass-messages.png) | ![Smart](docs/verification/20-tideglass-smarthome.png) |
+
+- **Fitness**：Tern 顶栏、Good run 标题、周距离卡（分段控件 + 柱状图 + 目标行）、3 张数据卡、路线地图片、Saturday 卡片、底部 dock + 绿色 Play 圆钮
+- **Messages**：重叠头像顶栏、Today 标签、Ines/Theo/Sam 收发气泡、日落山湖插画图卡、🔥 2 反应、输入栏 + 紫色麦克风圆钮
+- **Smart home**：Linden House 顶栏、房间分段条、恒温卡（21.5° + 步进圆钮 + Auto/Heat/Cool/Off chips）、Ceiling lights 滑杆卡、2×2 设备磁贴（选中态深琥珀）、底部 dock
+
+代码位于 `sample/.../ui/tideglass/`：`TideglassModels.kt`、`TideglassCommon.kt`、`TideglassFitness.kt`、`TideglassMessages.kt`、`TideglassSmartHome.kt`、`TideglassReplica.kt`。
+
 ## 开发与测试
 
 要求 JDK 21（Backdrop 2.0.2 为 Java 21 字节码）与 Android SDK 37.2。

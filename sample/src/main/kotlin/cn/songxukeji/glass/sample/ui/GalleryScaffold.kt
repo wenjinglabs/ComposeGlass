@@ -2,6 +2,7 @@ package cn.songxukeji.glass.sample.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,8 @@ import cn.songxukeji.glass.sample.ui.pages.HomePage
 import cn.songxukeji.glass.sample.ui.pages.PalettePage
 import cn.songxukeji.glass.sample.ui.pages.PlaygroundPage
 import cn.songxukeji.glass.sample.ui.pages.UsagePage
+import cn.songxukeji.glass.sample.ui.tideglass.TideglassReplica
+import cn.songxukeji.glass.sample.ui.tideglass.TideglassScene
 import cn.songxukeji.glass.seaGlass
 
 enum class GalleryPage(val title: String, val glyph: Glyph) {
@@ -50,7 +53,15 @@ fun GalleryApp() {
     var paletteIndex by remember { mutableIntStateOf(0) }
     var style by remember { mutableStateOf(GlassStyle.Regular) }
     var forceFallback by remember { mutableStateOf(false) }
+    var tideglassScene by remember { mutableStateOf<TideglassScene?>(null) }
     val palette = PaletteEntries[paletteIndex].palette
+
+    val openScene = tideglassScene
+    if (openScene != null) {
+        BackHandler { tideglassScene = null }
+        TideglassReplica(scene = openScene, onBack = { tideglassScene = null })
+        return
+    }
 
     GlassTheme(palette = palette, style = GlassStyle.Regular) {
         Box(Modifier.fillMaxSize()) {
@@ -66,6 +77,7 @@ fun GalleryApp() {
                     forceFallback = false,
                     onOpenPalettes = { page = GalleryPage.Palettes },
                     onOpenPlayground = { page = GalleryPage.Playground },
+                    onOpenTideglass = { tideglassScene = it },
                 )
 
                 GalleryPage.Palettes -> PalettePage(
