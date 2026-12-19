@@ -50,6 +50,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.backdrop)
+            api(libs.compose.material3)
             api(libs.compose.ui)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

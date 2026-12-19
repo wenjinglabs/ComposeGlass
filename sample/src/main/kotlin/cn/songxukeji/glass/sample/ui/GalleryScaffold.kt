@@ -1,5 +1,6 @@
 package cn.songxukeji.glass.sample.ui
 
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -20,7 +21,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -32,16 +38,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.songxukeji.glass.GlassBackdrop
+import cn.songxukeji.glass.GlassColorRole
 import cn.songxukeji.glass.GlassMotion
 import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
 import cn.songxukeji.glass.GlassTheme
+import cn.songxukeji.glass.fromColorScheme
 import cn.songxukeji.glass.glassBackdrop
-import cn.songxukeji.glass.glassPress
+import cn.songxukeji.glass.glassJellyPress
 import cn.songxukeji.glass.rememberGlassBackdrop
 import cn.songxukeji.glass.sample.ui.pages.HomePage
 import cn.songxukeji.glass.sample.ui.pages.PalettePage
@@ -60,84 +69,125 @@ enum class GalleryPage(val title: String, val glyph: Glyph) {
 
 @Composable
 fun GalleryApp() {
+    val context = LocalContext.current
     val backdrop = rememberGlassBackdrop()
     var page by remember { mutableStateOf(GalleryPage.Home) }
     var paletteIndex by remember { mutableIntStateOf(0) }
     var style by remember { mutableStateOf(GlassStyle.Regular) }
     var forceFallback by remember { mutableStateOf(false) }
     var tideglassScene by remember { mutableStateOf<TideglassScene?>(null) }
-    val palette = PaletteEntries[paletteIndex].palette
+    var dynamicColor by remember { mutableStateOf(false) }
+    var m3Role by remember { mutableStateOf(GlassColorRole.Primary) }
 
-    val openScene = tideglassScene
-    if (openScene != null) {
-        BackHandler { tideglassScene = null }
-        TideglassReplica(scene = openScene, onBack = { tideglassScene = null })
-        return
+    val scheme = remember(dynamicColor) {
+        if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            dynamicLightColorScheme(context)
+        } else {
+            lightColorScheme(
+                primary = Color(0xFF1FA98A),
+                onPrimary = Color.White,
+                primaryContainer = Color(0xFFB2F2DF),
+                onPrimaryContainer = Color(0xFF06382D),
+                secondary = Color(0xFF6898FF),
+                onSecondary = Color.White,
+                secondaryContainer = Color(0xFFD8E2FF),
+                onSecondaryContainer = Color(0xFF0B1E55),
+                tertiary = Color(0xFFC97A22),
+                onTertiary = Color.White,
+                tertiaryContainer = Color(0xFFFFE0C2),
+                onTertiaryContainer = Color(0xFF4A2800),
+            )
+        }
     }
 
-    GlassTheme(palette = palette, style = GlassStyle.Regular) {
-        Box(Modifier.fillMaxSize()) {
-            GalleryBackground(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .glassBackdrop(backdrop),
-            )
+    MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive()) {
+        val palette = if (dynamicColor) {
+            GlassPalette.fromColorScheme(MaterialTheme.colorScheme, m3Role)
+        } else {
+            PaletteEntries[paletteIndex].palette
+        }
 
-            AnimatedContent(
-                targetState = page,
-                modifier = Modifier.fillMaxSize(),
-                transitionSpec = {
-                    (
-                        fadeIn(animationSpec = GlassMotion.expressiveDefaultEffects()) +
-                            slideInHorizontally(animationSpec = GlassMotion.expressiveDefaultSpatial()) { it / 10 }
-                        ) togetherWith (
-                        fadeOut(animationSpec = GlassMotion.expressiveFastEffects()) +
-                            slideOutHorizontally(animationSpec = GlassMotion.expressiveFastSpatial()) { -it / 12 }
+        val openScene = tideglassScene
+        if (openScene != null) {
+            BackHandler { tideglassScene = null }
+            TideglassReplica(scene = openScene, onBack = { tideglassScene = null })
+            return@MaterialExpressiveTheme
+        }
+
+        GlassTheme(palette = palette, style = GlassStyle.Regular) {
+            Box(Modifier.fillMaxSize()) {
+                GalleryBackground(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .glassBackdrop(backdrop),
+                )
+
+                AnimatedContent(
+                    targetState = page,
+                    modifier = Modifier.fillMaxSize(),
+                    transitionSpec = {
+                        (
+                            fadeIn(animationSpec = GlassMotion.expressiveDefaultEffects()) +
+                                slideInHorizontally(animationSpec = GlassMotion.expressiveDefaultSpatial()) { it / 10 }
+                            ) togetherWith (
+                            fadeOut(animationSpec = GlassMotion.expressiveFastEffects()) +
+                                slideOutHorizontally(animationSpec = GlassMotion.expressiveFastSpatial()) { -it / 12 }
+                            )
+                    },
+                    label = "galleryPage",
+                ) { targetPage ->
+                    when (targetPage) {
+                        GalleryPage.Home -> HomePage(
+                            backdrop = backdrop,
+                            forceFallback = false,
+                            onOpenPalettes = { page = GalleryPage.Palettes },
+                            onOpenPlayground = { page = GalleryPage.Playground },
+                            onOpenTideglass = { tideglassScene = it },
                         )
-                },
-                label = "galleryPage",
-            ) { targetPage ->
-                when (targetPage) {
-                    GalleryPage.Home -> HomePage(
-                        backdrop = backdrop,
-                        forceFallback = false,
-                        onOpenPalettes = { page = GalleryPage.Palettes },
-                        onOpenPlayground = { page = GalleryPage.Playground },
-                        onOpenTideglass = { tideglassScene = it },
-                    )
 
-                    GalleryPage.Palettes -> PalettePage(
-                        backdrop = backdrop,
-                        forceFallback = false,
-                        selectedIndex = paletteIndex,
-                        onSelect = { paletteIndex = it },
-                    )
+                        GalleryPage.Palettes -> PalettePage(
+                            backdrop = backdrop,
+                            forceFallback = false,
+                            selectedIndex = if (dynamicColor) -1 else paletteIndex,
+                            onSelect = {
+                                dynamicColor = false
+                                paletteIndex = it
+                            },
+                        )
 
-                    GalleryPage.Playground -> PlaygroundPage(
-                        backdrop = backdrop,
-                        palette = palette,
-                        style = style,
-                        forceFallback = forceFallback,
-                        onStyleChange = { style = it },
-                        onPaletteSelected = { paletteIndex = it },
-                        onFallbackChange = { forceFallback = it },
-                    )
+                        GalleryPage.Playground -> PlaygroundPage(
+                            backdrop = backdrop,
+                            palette = palette,
+                            style = style,
+                            forceFallback = forceFallback,
+                            dynamicColor = dynamicColor,
+                            m3Role = m3Role,
+                            onDynamicColorChange = { dynamicColor = it },
+                            onM3RoleChange = { m3Role = it },
+                            onStyleChange = { style = it },
+                            onPaletteSelected = {
+                                dynamicColor = false
+                                paletteIndex = it
+                            },
+                            onFallbackChange = { forceFallback = it },
+                        )
 
-                    GalleryPage.Usage -> UsagePage(
-                        backdrop = backdrop,
-                        forceFallback = false,
-                    )
+                        GalleryPage.Usage -> UsagePage(
+                            backdrop = backdrop,
+                            forceFallback = false,
+                        )
+                    }
                 }
-            }
 
-            GalleryBottomBar(
-                backdrop = backdrop,
-                palette = palette,
-                current = page,
-                forceFallback = false,
-                onSelect = { page = it },
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
+                GalleryBottomBar(
+                    backdrop = backdrop,
+                    palette = palette,
+                    current = page,
+                    forceFallback = false,
+                    onSelect = { page = it },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
         }
     }
 }
@@ -190,7 +240,7 @@ private fun GalleryBottomBar(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .glassPress(interaction, pressedScale = 0.93f)
+                    .glassJellyPress(interaction, intensity = 0.8f)
                     .graphicsLayer {
                         scaleX = selectedScale
                         scaleY = selectedScale

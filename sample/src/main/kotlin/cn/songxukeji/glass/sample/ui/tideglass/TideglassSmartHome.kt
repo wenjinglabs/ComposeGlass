@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.songxukeji.glass.GlassBackdrop
 import cn.songxukeji.glass.glassBackdrop
-import cn.songxukeji.glass.glassPress
+import cn.songxukeji.glass.glassJellyPress
 import cn.songxukeji.glass.seaGlass
 
 @Composable
@@ -290,7 +290,7 @@ private fun DeviceTile(
     Row(
         modifier = modifier
             .height(74.dp)
-            .glassPress(interaction, pressedScale = 0.95f)
+            .glassJellyPress(interaction, intensity = 0.7f)
             .seaGlass(backdrop = backdrop, style = style, palette = palette, shape = RoundedCornerShape(30.dp))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 12.dp),

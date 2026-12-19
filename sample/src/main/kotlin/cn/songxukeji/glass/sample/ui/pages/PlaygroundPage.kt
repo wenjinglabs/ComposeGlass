@@ -50,6 +50,10 @@ fun PlaygroundPage(
     palette: GlassPalette,
     style: GlassStyle,
     forceFallback: Boolean,
+    dynamicColor: Boolean,
+    m3Role: cn.songxukeji.glass.GlassColorRole,
+    onDynamicColorChange: (Boolean) -> Unit,
+    onM3RoleChange: (cn.songxukeji.glass.GlassColorRole) -> Unit,
     onStyleChange: (GlassStyle) -> Unit,
     onPaletteSelected: (Int) -> Unit,
     onFallbackChange: (Boolean) -> Unit,
@@ -150,7 +154,7 @@ fun PlaygroundPage(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PaletteEntries.forEachIndexed { index, entry ->
                     val p = entry.palette
-                    val selected = p == palette
+                    val selected = !dynamicColor && p == palette
                     Box(
                         modifier = Modifier
                             .size(30.dp)
@@ -162,6 +166,58 @@ fun PlaygroundPage(
                                 shape = CircleShape,
                             )
                             .clickable { onPaletteSelected(index) },
+                    )
+                }
+            }
+        }
+
+        // Material You dynamic color
+        GlassPanel(
+            backdrop = backdrop,
+            modifier = Modifier.fillMaxWidth(),
+            style = baseStyle.copy(cornerRadius = 26.dp),
+            palette = palette,
+            shape = RoundedCornerShape(26.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Material You 动态取色", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Android 12+ 读取系统 dynamicLightColorScheme，否则用本库品牌种子 lightColorScheme",
+                        color = ink.copy(alpha = 0.66f),
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                    )
+                }
+                Switch(
+                    checked = dynamicColor,
+                    onCheckedChange = onDynamicColorChange,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = palette.tint,
+                        checkedTrackColor = palette.ink,
+                        uncheckedThumbColor = palette.rim,
+                        uncheckedTrackColor = palette.ink.copy(alpha = 0.25f),
+                        uncheckedBorderColor = palette.ink.copy(alpha = 0.4f),
+                    ),
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                cn.songxukeji.glass.GlassColorRole.entries.forEach { role ->
+                    val selected = dynamicColor && m3Role == role
+                    GlassPill(
+                        backdrop = backdrop,
+                        text = role.name,
+                        palette = palette,
+                        style = GlassStyle.Regular,
+                        selected = selected,
+                        onClick = {
+                            onM3RoleChange(role)
+                            onDynamicColorChange(true)
+                        },
                     )
                 }
             }

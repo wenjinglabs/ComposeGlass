@@ -36,6 +36,7 @@ import cn.songxukeji.glass.GlassBackdrop
 import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
 import cn.songxukeji.glass.GlassTheme
+import cn.songxukeji.glass.glassJellyPress
 import cn.songxukeji.glass.glassPress
 import cn.songxukeji.glass.seaGlass
 
@@ -195,13 +196,14 @@ fun GlassBox(
     shape: Shape = RoundedCornerShape(style.cornerRadius),
     forceFallback: Boolean = false,
     onClick: (() -> Unit)? = null,
+    jellyPress: Boolean = false,
     contentAlignment: Alignment = Alignment.TopStart,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val clickable = if (onClick != null) {
         Modifier
-            .glassPress(interaction)
+            .then(if (jellyPress) Modifier.glassJellyPress(interaction, intensity = 0.9f) else Modifier.glassPress(interaction))
             .clip(shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
     } else {
@@ -273,6 +275,7 @@ fun GlassPill(
         shape = shape,
         forceFallback = forceFallback,
         onClick = onClick,
+        jellyPress = true,
     ) {
         Text(
             text = text,

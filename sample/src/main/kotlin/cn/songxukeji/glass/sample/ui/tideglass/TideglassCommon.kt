@@ -44,7 +44,7 @@ import cn.songxukeji.glass.GlassBackdrop
 import cn.songxukeji.glass.GlassMotion
 import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
-import cn.songxukeji.glass.glassPress
+import cn.songxukeji.glass.glassJellyPress
 import cn.songxukeji.glass.seaGlass
 
 /** Tideglass 背景：ground 基色 + 四个柔和色池 + 对应场景的浅色纹理。 */
@@ -216,7 +216,7 @@ fun TideCircleButton(
         .then(
             if (onClick != null) {
                 Modifier
-                    .glassPress(interaction, pressedScale = 0.92f)
+                    .glassJellyPress(interaction, intensity = 0.9f)
                     .clip(shape)
                     .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             } else {
@@ -279,7 +279,7 @@ fun TideCard(
             .then(
                 if (onClick != null) {
                     Modifier
-                        .glassPress(interaction, pressedScale = 0.97f)
+                        .glassJellyPress(interaction, intensity = 0.8f)
                         .clip(shape)
                         .clickable(interactionSource = interaction, indication = null, onClick = onClick)
                 } else {
@@ -311,7 +311,7 @@ fun TideGlassBox(
             .then(
                 if (onClick != null) {
                     Modifier
-                        .glassPress(interaction, pressedScale = 0.95f)
+                        .glassJellyPress(interaction, intensity = 0.9f)
                         .clip(shape)
                         .clickable(interactionSource = interaction, indication = null, onClick = onClick)
                 } else {
@@ -355,7 +355,7 @@ fun TideSegmented(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .glassPress(interaction, pressedScale = 0.95f)
+                    .glassJellyPress(interaction, intensity = 0.9f)
                     .then(
                         if (selected) {
                             Modifier.seaGlass(
@@ -407,7 +407,7 @@ fun TideChip(
             .then(
                 if (onClick != null) {
                     Modifier
-                        .glassPress(interaction, pressedScale = 0.95f)
+                        .glassJellyPress(interaction, intensity = 0.9f)
                         .clip(RoundedCornerShape(50))
                         .clickable(interactionSource = interaction, indication = null, onClick = onClick)
                 } else {
@@ -461,7 +461,7 @@ fun TideDockTab(
     )
     Column(
         modifier = modifier
-            .glassPress(interaction, pressedScale = 0.93f)
+            .glassJellyPress(interaction, intensity = 0.8f)
             .clip(RoundedCornerShape(22.dp))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .background(backgroundColor)
