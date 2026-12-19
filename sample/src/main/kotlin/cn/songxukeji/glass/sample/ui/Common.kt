@@ -56,6 +56,9 @@ val PresetEntries = listOf(
     PresetEntry("Regular", GlassStyle.Regular),
     PresetEntry("Thick", GlassStyle.Thick),
     PresetEntry("Clear", GlassStyle.Clear),
+    PresetEntry("Reference", GlassStyle.Reference),
+    PresetEntry("Tumbled", GlassStyle.Tumbled),
+    PresetEntry("Quiet", GlassStyle.Quiet),
 )
 
 enum class Glyph { Home, Palettes, Playground, Usage, Search, Add, Sparkle }

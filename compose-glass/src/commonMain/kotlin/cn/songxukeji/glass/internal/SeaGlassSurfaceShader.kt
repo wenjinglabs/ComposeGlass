@@ -7,19 +7,18 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
 import com.kyant.backdrop.RuntimeShader
 import com.kyant.backdrop.asComposeShader
 import com.kyant.backdrop.isRuntimeShaderSupported
-import org.intellij.lang.annotations.Language
 
 /**
- * 海盐玻璃覆盖层：一个 shader 内完成体积染色（Oklab 混合）、沙蚀颗粒与粉笔感边缘亮光。
- * 写法取 AGSL / SkSL 公共子集，Android 13+ 与桌面 Skiko 共用同一份源码。
+ * 海盐玻璃覆盖层：一个 shader 内完成体积染色（Oklab 混合）、沙蚀颗粒、粉笔感边缘亮光、
+ * 底部透射光与受光方向。写法取 AGSL / SkSL 公共子集，Android 13+ 与桌面 Skiko 共用同一份源码。
  */
-@Language("AGSL")
 internal const val SeaGlassSurfaceShaderString: String = """
 uniform float2 size;
 uniform float4 cornerRadii;
@@ -29,6 +28,10 @@ uniform float4 rimColor;
 uniform float tintDensity;
 uniform float coarseness;
 uniform float rimGlow;
+uniform float thickness;
+uniform float bulge;
+uniform float transmission;
+uniform float lightDegrees;
 
 float radiusAt(float2 centeredCoord, float4 radii) {
     if (centeredCoord.x >= 0.0) {
@@ -119,24 +122,36 @@ half4 main(float2 coord) {
 
     float bevel = clamp(min(size.x, size.y) * 0.22, 6.0, 48.0);
     float edge = clamp(1.0 + sd / bevel, 0.0, 1.0);
-    float thickness = mix(0.45, 1.0, edge * edge);
 
     float density = clamp(tintDensity, 0.0, 1.0);
     float coarse = clamp(coarseness, 0.0, 1.0);
     float glow = clamp(rimGlow, 0.0, 1.0);
+    float thickScale = clamp(thickness, 0.0, 14.0) / 6.0;
+    float centerThickness = 0.30 + 0.25 * clamp(bulge, 0.0, 1.0);
+    float thicknessProfile = mix(centerThickness, 1.0, edge * edge) * thickScale;
 
-    float coverage = 1.0 - exp(-2.2 * density * thickness);
-    float deepMix = clamp(density * thickness * 1.35, 0.0, 1.0);
+    float coverage = 1.0 - clamp(exp(-2.2 * density * thicknessProfile), 0.0, 1.0);
+    float deepMix = clamp(density * thicknessProfile * 1.35, 0.0, 1.0);
     float3 rgb = oklabMix(tintColor.rgb, tintDeepColor.rgb, deepMix);
 
     float grain = grainAt(coord) - 0.5;
     rgb = rgb + float3(1.0) * (grain * 0.16 * coarse * (0.5 + 0.5 * edge));
     rgb = clamp(rgb, 0.0, 1.0);
 
-    float rim = smoothstep(0.62, 1.0, edge) * glow;
+    float angle = lightDegrees * 0.01745329252;
+    float2 lightDir = float2(sin(angle), -cos(angle));
+    float2 q = float2(p.x / max(halfSize.x, 1.0), p.y / max(halfSize.y, 1.0));
+    float2 outward = normalize(q + float2(0.0001, 0.0001));
+    float facing = clamp(0.5 + 0.5 * dot(outward, lightDir), 0.0, 1.0);
+
+    float rim = smoothstep(0.62, 1.0, edge) * glow * (0.45 + 0.55 * facing);
     rgb = mix(rgb, rimColor.rgb, rim);
 
-    float alpha = clamp(coverage + rim * 0.25, 0.0, 1.0);
+    float trans = clamp(transmission, 0.0, 1.0);
+    float bottom = smoothstep(0.50, 1.0, coord.y / max(size.y, 1.0)) * smoothstep(0.45, 1.0, edge) * trans;
+    rgb = mix(rgb, rimColor.rgb, bottom * 0.55);
+
+    float alpha = clamp(coverage + rim * 0.25 + bottom * 0.22, 0.0, 1.0);
     return half4(rgb * alpha, alpha);
 }
 """
@@ -183,9 +198,22 @@ internal fun DrawScope.drawSeaGlassSurface(
     shader.setFloatUniform("tintDensity", style.tintDensity.coerceIn(0f, 1f))
     shader.setFloatUniform("coarseness", style.coarseness.coerceIn(0f, 1f))
     shader.setFloatUniform("rimGlow", style.rimGlow.coerceIn(0f, 1f))
+    shader.setFloatUniform("thickness", style.thickness.value.coerceIn(0f, 14f))
+    shader.setFloatUniform("bulge", style.bulge.coerceIn(0f, 1f))
+    shader.setFloatUniform("transmission", style.transmission.coerceIn(0f, 1f))
+    shader.setFloatUniform("lightDegrees", style.lightDegrees)
 
     val path = Path().also { it.addOutline(shape.createOutline(size, layoutDirection, this)) }
     clipPath(path) {
         drawRect(brush = ShaderBrush(shader.asComposeShader()))
+    }
+    // Tideglass / sea-glass 规范：静止的细亮边（随 shape 轮廓，不随指针移动）。
+    val rimAlpha = style.rimGlow.coerceIn(0f, 1f)
+    if (rimAlpha > 0f) {
+        drawPath(
+            path = path,
+            color = palette.rim.copy(alpha = 0.55f * rimAlpha),
+            style = Stroke(width = (1.1f + 0.3f * style.coarseness.coerceIn(0f, 1f)) * density),
+        )
     }
 }

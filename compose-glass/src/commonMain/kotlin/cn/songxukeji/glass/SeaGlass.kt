@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.unit.dp
+import cn.songxukeji.glass.internal.TumbledShape
 import cn.songxukeji.glass.internal.drawFallbackSurface
 import cn.songxukeji.glass.internal.drawSeaGlassSurface
 import cn.songxukeji.glass.internal.rememberSeaGlassSurfaceShader
@@ -34,11 +35,17 @@ fun Modifier.seaGlass(
 ): Modifier {
     val shader = rememberSeaGlassSurfaceShader()
     return remember(this, backdrop, style, palette, shape, forceFallback, shader) {
-        val lensSupported = !forceFallback && shape.supportsBackdropLens()
+        val lensSupported = !forceFallback && style.tumble <= 0f && shape.supportsBackdropLens()
+        val effectiveShape =
+            if (style.tumble > 0f && shape.supportsBackdropLens()) {
+                TumbledShape(shape, style.tumble, style.seed)
+            } else {
+                shape
+            }
         val shadowAlpha = style.shadowAlpha.coerceIn(0f, 1f)
         this.drawBackdrop(
             backdrop = backdrop,
-            shape = { shape },
+            shape = { effectiveShape },
             effects = {
                 val frost = style.frostRadius.toPx().coerceAtLeast(0f)
                 if (frost > 0f) {
@@ -78,13 +85,13 @@ fun Modifier.seaGlass(
             },
             onDrawSurface = {
                 if (forceFallback || shader == null) {
-                    drawFallbackSurface(style = style, palette = palette, shape = shape)
+                    drawFallbackSurface(style = style, palette = palette, shape = effectiveShape)
                 } else {
                     drawSeaGlassSurface(
                         shader = shader,
                         style = style,
                         palette = palette,
-                        shape = shape,
+                        shape = effectiveShape,
                     )
                 }
             },
