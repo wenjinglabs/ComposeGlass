@@ -32,6 +32,7 @@ uniform float thickness;
 uniform float bulge;
 uniform float transmission;
 uniform float lightDegrees;
+uniform float tumbled;
 
 float radiusAt(float2 centeredCoord, float4 radii) {
     if (centeredCoord.x >= 0.0) {
@@ -121,7 +122,11 @@ half4 main(float2 coord) {
     float sd = sdRoundedRect(p, halfSize, radius);
 
     float bevel = clamp(min(size.x, size.y) * 0.22, 6.0, 48.0);
-    float edge = clamp(1.0 + sd / bevel, 0.0, 1.0);
+    float sdEdge = clamp(1.0 + sd / bevel, 0.0, 1.0);
+    float tumbledMode = clamp(tumbled, 0.0, 1.0);
+    // Tumbled outlines are clipped to a wobbling path, so the rounded-rect SDF edge lies:
+    // use a uniform body profile and let the Compose rim stroke trace the wobbly contour.
+    float edge = mix(sdEdge, 1.0, tumbledMode);
 
     float density = clamp(tintDensity, 0.0, 1.0);
     float coarse = clamp(coarseness, 0.0, 1.0);
@@ -144,11 +149,13 @@ half4 main(float2 coord) {
     float2 outward = normalize(q + float2(0.0001, 0.0001));
     float facing = clamp(0.5 + 0.5 * dot(outward, lightDir), 0.0, 1.0);
 
-    float rim = smoothstep(0.62, 1.0, edge) * glow * (0.45 + 0.55 * facing);
+    float rim = smoothstep(0.62, 1.0, sdEdge) * glow * (0.45 + 0.55 * facing) * (1.0 - tumbledMode);
     rgb = mix(rgb, rimColor.rgb, rim);
 
     float trans = clamp(transmission, 0.0, 1.0);
-    float bottom = smoothstep(0.50, 1.0, coord.y / max(size.y, 1.0)) * smoothstep(0.45, 1.0, edge) * trans;
+    float bottomBand = smoothstep(0.50, 1.0, coord.y / max(size.y, 1.0));
+    float bottomEdge = mix(smoothstep(0.45, 1.0, sdEdge), 1.0, tumbledMode);
+    float bottom = bottomBand * bottomEdge * trans;
     rgb = mix(rgb, rimColor.rgb, bottom * 0.55);
 
     float alpha = clamp(coverage + rim * 0.25 + bottom * 0.22, 0.0, 1.0);
@@ -202,6 +209,7 @@ internal fun DrawScope.drawSeaGlassSurface(
     shader.setFloatUniform("bulge", style.bulge.coerceIn(0f, 1f))
     shader.setFloatUniform("transmission", style.transmission.coerceIn(0f, 1f))
     shader.setFloatUniform("lightDegrees", style.lightDegrees)
+    shader.setFloatUniform("tumbled", if (shape is TumbledShape) 1f else 0f)
 
     val path = Path().also { it.addOutline(shape.createOutline(size, layoutDirection, this)) }
     clipPath(path) {
