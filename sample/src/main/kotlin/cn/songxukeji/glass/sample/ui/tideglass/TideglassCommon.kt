@@ -1,6 +1,9 @@
 package cn.songxukeji.glass.sample.ui.tideglass
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntOffsetAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,15 +15,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,16 +44,23 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import cn.songxukeji.glass.GlassBackdrop
+import cn.songxukeji.glass.GlassJelly
 import cn.songxukeji.glass.GlassMotion
 import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
+import cn.songxukeji.glass.LocalGlassMotionEnabled
 import cn.songxukeji.glass.glassJellyPress
+import cn.songxukeji.glass.glassMotionSpec
 import cn.songxukeji.glass.seaGlass
 
 /** Tideglass 背景：ground 基色 + 四个柔和色池 + 对应场景的浅色纹理。 */
@@ -216,7 +232,7 @@ fun TideCircleButton(
         .then(
             if (onClick != null) {
                 Modifier
-                    .glassJellyPress(interaction, intensity = 0.9f)
+                    .glassJellyPress(interaction, pressedTint = brand.tint, shape = shape)
                     .clip(shape)
                     .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             } else {
@@ -324,7 +340,7 @@ fun TideGlassBox(
     )
 }
 
-/** 分段控件：玻璃底 + 选中态 blob。 */
+/** 分段控件：玻璃底 + 共享选中 blob（Tideglass Glide 弹簧滑动）+ 每项果冻按压。 */
 @Composable
 fun TideSegmented(
     options: List<String>,
@@ -336,9 +352,19 @@ fun TideSegmented(
     height: Dp = 40.dp,
 ) {
     val containerStyle = tideCardStyle(cornerRadius = height / 2, tintDensity = 0.10f, shadowRadius = 10.dp, shadowAlpha = 0.10f)
-    val blobStyle = tideDeepStyle(cornerRadius = height / 2, shadowRadius = 6.dp, shadowAlpha = 0.10f)
+    val blobStyle = tideDeepStyle(cornerRadius = (height - 8.dp) / 2, shadowRadius = 6.dp, shadowAlpha = 0.10f)
         .copy(tintDensity = 0.26f, thickness = 5.dp, rimGlow = 0.45f)
-    Row(
+    val density = LocalDensity.current
+    val motionEnabled = LocalGlassMotionEnabled.current
+    var rowWidthPx by remember { mutableIntStateOf(0) }
+    val count = options.size.coerceAtLeast(1)
+    val itemWidthPx = rowWidthPx / count
+    val indicatorOffset by animateIntOffsetAsState(
+        targetValue = IntOffset(itemWidthPx * selectedIndex.coerceIn(0, count - 1), 0),
+        animationSpec = if (motionEnabled) GlassJelly.glide() else tween(150),
+        label = "segIndicatorOffset",
+    )
+    Box(
         modifier = modifier
             .seaGlass(
                 backdrop = backdrop,
@@ -347,45 +373,61 @@ fun TideSegmented(
                 shape = RoundedCornerShape(height / 2),
             )
             .padding(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        options.forEachIndexed { index, option ->
-            val selected = index == selectedIndex
-            val interaction = remember { MutableInteractionSource() }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .glassJellyPress(interaction, intensity = 0.9f)
-                    .then(
-                        if (selected) {
-                            Modifier.seaGlass(
-                                backdrop = backdrop,
-                                style = blobStyle,
-                                palette = brand.cardPalette,
-                                shape = RoundedCornerShape((height - 8.dp) / 2),
-                            )
-                        } else {
-                            Modifier
-                        }
-                    )
-                    .clip(RoundedCornerShape((height - 8.dp) / 2))
-                    .clickable(interactionSource = interaction, indication = null) { onSelect(index) }
-                    .padding(vertical = 8.dp, horizontal = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = option,
-                    color = if (selected) brand.ink else brand.inkSoft,
-                    fontSize = 13.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    maxLines = 1,
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(height - 8.dp)
+                .onSizeChanged { rowWidthPx = it.width },
+        ) {
+            if (itemWidthPx > 0) {
+                Box(
+                    modifier = Modifier
+                        .offset { indicatorOffset }
+                        .width(with(density) { itemWidthPx.toDp() })
+                        .height(height - 8.dp)
+                        .seaGlass(
+                            backdrop = backdrop,
+                            style = blobStyle,
+                            palette = brand.cardPalette,
+                            shape = RoundedCornerShape((height - 8.dp) / 2),
+                        ),
                 )
+            }
+            Row(Modifier.fillMaxWidth()) {
+                options.forEachIndexed { index, option ->
+                    val selected = index == selectedIndex
+                    val interaction = remember { MutableInteractionSource() }
+                    val textColor by animateColorAsState(
+                        targetValue = if (selected) brand.ink else brand.inkSoft,
+                        animationSpec = glassMotionSpec(GlassMotion.expressiveDefaultEffects()),
+                        label = "segTextColor",
+                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(height - 8.dp)
+                            .glassJellyPress(interaction, pressedTint = brand.tint, shape = RoundedCornerShape((height - 8.dp) / 2))
+                            .clip(RoundedCornerShape((height - 8.dp) / 2))
+                            .clickable(interactionSource = interaction, indication = null) { onSelect(index) }
+                            .padding(horizontal = 4.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = option,
+                            color = textColor,
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
         }
     }
 }
 
-/** 小胶囊（chip / 标签）。 */
+/** 小胶囊（chip / 标签）：选中/未选中用效果弹簧过渡 tint 与 ink，按压走果冻档位。 */
 @Composable
 fun TideChip(
     text: String,
@@ -399,98 +441,134 @@ fun TideChip(
     palette: GlassPalette = brand.cardPalette,
     ink: Color = brand.ink,
 ) {
-    val style = tideCardStyle(cornerRadius = 18.dp, tintDensity = tintDensity, shadowRadius = 8.dp, shadowAlpha = 0.10f)
-        .copy(frostRadius = 14.dp)
+    val animatedDensity by animateFloatAsState(
+        targetValue = tintDensity,
+        animationSpec = glassMotionSpec(GlassMotion.expressiveFastEffects()),
+        label = "chipTintDensity",
+    )
+    val animatedInk by animateColorAsState(
+        targetValue = ink,
+        animationSpec = glassMotionSpec(GlassMotion.expressiveDefaultEffects()),
+        label = "chipInk",
+    )
+    val style = tideCardStyle(cornerRadius = 18.dp, tintDensity = animatedDensity, shadowRadius = 8.dp, shadowAlpha = 0.10f)
+        .copy(frostRadius = 10.dp)
+    val shape = RoundedCornerShape(50)
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
             .then(
                 if (onClick != null) {
                     Modifier
-                        .glassJellyPress(interaction, intensity = 0.9f)
-                        .clip(RoundedCornerShape(50))
+                        .glassJellyPress(interaction, pressedTint = brand.tint, shape = shape)
+                        .clip(shape)
                         .clickable(interactionSource = interaction, indication = null, onClick = onClick)
                 } else {
                     Modifier
                 }
             )
-            .seaGlass(backdrop = backdrop, style = style, palette = palette, shape = RoundedCornerShape(50))
+            .seaGlass(backdrop = backdrop, style = style, palette = palette, shape = shape)
             .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (leadingGlyph != null) TideIcon(leadingGlyph, ink, size = 15.dp)
-        Text(text, color = ink, fontSize = 13.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
+        if (leadingGlyph != null) TideIcon(leadingGlyph, animatedInk, size = 15.dp)
+        Text(text, color = animatedInk, fontSize = 13.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
     }
 }
 
-/** 底部悬浮玻璃 dock 的外框。 */
+data class TideDockItem(val label: String, val glyph: TideGlyph, val badge: String? = null)
+
+/** 底部玻璃 dock：共享选中 blob 用 Tideglass Glide 弹簧滑动，每项果冻按压。 */
 @Composable
-fun TideDockContainer(
+fun TideDock(
     backdrop: GlassBackdrop,
     brand: TideglassBrand,
+    items: List<TideDockItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {
     val style = tideCardStyle(cornerRadius = 30.dp, tintDensity = 0.24f, shadowRadius = 18.dp, shadowAlpha = 0.16f)
         .copy(frostRadius = 12.dp)
-    Row(
+    val density = LocalDensity.current
+    val motionEnabled = LocalGlassMotionEnabled.current
+    var rowWidthPx by remember { mutableIntStateOf(0) }
+    val count = items.size.coerceAtLeast(1)
+    val itemWidthPx = rowWidthPx / count
+    val indicatorOffset by animateIntOffsetAsState(
+        targetValue = IntOffset(itemWidthPx * selectedIndex.coerceIn(0, count - 1), 0),
+        animationSpec = if (motionEnabled) GlassJelly.glide() else tween(150),
+        label = "dockIndicatorOffset",
+    )
+    Box(
         modifier = modifier
             .seaGlass(backdrop = backdrop, style = style, palette = brand.cardPalette, shape = RoundedCornerShape(30.dp))
             .padding(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
-}
-
-@Composable
-fun TideDockTab(
-    label: String,
-    glyph: TideGlyph,
-    brand: TideglassBrand,
-    modifier: Modifier = Modifier,
-    selected: Boolean = false,
-    badge: String? = null,
-    onClick: () -> Unit = {},
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val backgroundColor by animateColorAsState(
-        targetValue = if (selected) brand.tint.copy(alpha = 0.40f) else Color.Transparent,
-        animationSpec = GlassMotion.expressiveDefaultEffects(),
-        label = "dockTabBackground",
-    )
-    Column(
-        modifier = modifier
-            .glassJellyPress(interaction, intensity = 0.8f)
-            .clip(RoundedCornerShape(22.dp))
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .background(backgroundColor)
-            .padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Box {
-            TideIcon(glyph, brand.ink.copy(alpha = if (selected) 1f else 0.82f), 20.dp)
-            if (badge != null) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .onSizeChanged { rowWidthPx = it.width },
+        ) {
+            if (itemWidthPx > 0) {
                 Box(
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = 8.dp, y = (-6).dp)
-                        .size(15.dp)
-                        .clip(CircleShape)
-                        .background(brand.deep),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(badge, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        .offset { indicatorOffset }
+                        .width(with(density) { itemWidthPx.toDp() })
+                        .height(56.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(brand.tint.copy(alpha = 0.40f)),
+                )
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                items.forEachIndexed { index, item ->
+                    val selected = index == selectedIndex
+                    val interaction = remember { MutableInteractionSource() }
+                    val contentColor by animateColorAsState(
+                        targetValue = brand.ink.copy(alpha = if (selected) 1f else 0.82f),
+                        animationSpec = glassMotionSpec(GlassMotion.expressiveDefaultEffects()),
+                        label = "dockTabColor",
+                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp)
+                            .glassJellyPress(interaction, pressedTint = brand.tint, shape = RoundedCornerShape(22.dp))
+                            .clip(RoundedCornerShape(22.dp))
+                            .clickable(interactionSource = interaction, indication = null) { onSelect(index) }
+                            .padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Box {
+                            TideIcon(item.glyph, contentColor, 20.dp)
+                            if (item.badge != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = 8.dp, y = (-6).dp)
+                                        .size(15.dp)
+                                        .clip(CircleShape)
+                                        .background(brand.deep),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(item.badge, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            item.label,
+                            color = contentColor,
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        )
+                    }
                 }
             }
         }
-        Text(
-            label,
-            color = brand.ink.copy(alpha = if (selected) 1f else 0.82f),
-            fontSize = 11.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-        )
     }
 }
 

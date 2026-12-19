@@ -116,21 +116,36 @@ Box(
 - 数值与 `MotionScheme.expressive()` / `standard()` 一致：空间 0.6/800、0.8/380、0.8/200（expressive）与 0.9/1400、0.9/700、0.9/300（standard）；效果 1.0/3800、1.0/1600、1.0/800
 - `Modifier.glassPress(interactionSource, enabled, pressedScale, animationSpec = GlassMotion.ExpressiveFastSpatial)`
 
-### 果冻按压（Tideglass dent/peel）
+### 果冻按压（Tideglass 04-touch / 05-motion，按规范完整实现）
 
 ```kotlin
 val interaction = remember { MutableInteractionSource() }
 Box(
     Modifier
-        .glassJellyPress(interaction, intensity = 1f) // 按下压扁 / 松手回弹
+        .glassJellyPress(
+            interactionSource = interaction,
+            // tier 不传时按宽度自动选档：≤56dp → S，≤160dp → M，更宽 → L
+            pressedTint = palette.tint,
+            shape = shape,
+        )
         .clip(shape)
         .clickable(interactionSource = interaction, indication = null, onClick = { ... })
         .seaGlass(backdrop = backdrop, shape = shape)
 )
 ```
 
-- `GlassJelly.PressedScaleX = 1.035` / `PressedScaleY = 0.93`：按下 120ms（cubic-bezier(.3,.7,.4,1)）横向略微鼓出、纵向压扁，并下沉 1dp；松手用 damping 0.45 / stiffness 340 的欠阻尼弹簧回弹
-- `intensity` 0..2 用于按控件尺寸调整形变幅度；`GlassPill`（按钮/胶囊）、底部 dock tab、Tideglass 复刻里的圆钮/分段控件/chips/设备磁贴都使用 `glassJellyPress`
+- 分档 `GlassJellyTier`：S（≤56dp：1.035/0.93 压下，1px；peel 0.985/1.05 上提 1.5px；settle 1.008/0.992）、M（57–160dp：1.02/0.955、0.5px；0.992/1.03、上提 1px；settle 1.004/0.996）、L（更宽：0.985 均匀；peel 1.004）、Firm（0.97 均匀，无 peel，Firm 弹簧回弹）、Lift（1.15 放大上浮 4px，Glide 回落）
+- **Dent**：120ms `cubic-bezier(.3,.7,.4,1)`，从触点开始变形（TO-3），tint 加深约 6%；提前松手仍补足完整 dent（TO-2：至少 90ms）再进入 peel
+- **Peel**：440ms 关键帧，不是单弹簧近似：0→167ms（38%）到 peel pose（ease `.2,.7,.3,1`）→ 308ms（70%）到 settle pose（ease `.4,0,.5,1`）→ 440ms 回正（ease `.3,0,.3,1`）
+- `GlassJelly.Glide`（0.75 / 247）、`GlassJelly.Firm`（1.0 / 439）、`GlassJelly.Peel`（0.45 / 342）
+- **减少动效**：`LocalGlassMotionEnabled = false` 时不缩放/不挤压，按下淡到 85% 并加深 tint，松手 150ms 淡回；示例 Playground 的「减少动效（150ms 无回弹）」开关会同时把 `MaterialTheme` motionScheme 切到 `standard()`、页面切换变 150ms 淡入淡出、调色板/选中态颜色变 150ms tween、形状 morph 变 150ms 无回弹
+
+### 其它动效
+
+- 分段控件与底部 dock 的选中 blob 用 Tideglass **Glide** 弹簧（0.40s / 0.75）在选项间滑动（`TideSegmented` / `TideDock`）
+- 调色板切换（含 Material You 动态色/角色切换）：`animatedGlassPalette` 用 M3E 效果弹簧逐色过渡
+- 芯片选中态 tintDensity、设备磁贴开关的配色/材质、dock 文字颜色：效果弹簧过渡；选中缩放：空间弹簧
+- 页面切换：进入 `fadeIn(效果 1.0/1600) + slide(空间 0.6/800)`，退出 `fadeOut(1.0/3800) + slide(0.6/800)`
 
 ### Material You / 颜色角色
 

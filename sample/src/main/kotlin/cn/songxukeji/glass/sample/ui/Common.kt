@@ -1,5 +1,8 @@
 package cn.songxukeji.glass.sample.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,9 +37,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.songxukeji.glass.GlassBackdrop
+import cn.songxukeji.glass.GlassMotion
 import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
 import cn.songxukeji.glass.GlassTheme
+import cn.songxukeji.glass.LocalGlassMotionEnabled
 import cn.songxukeji.glass.glassJellyPress
 import cn.songxukeji.glass.glassPress
 import cn.songxukeji.glass.seaGlass
@@ -203,7 +209,13 @@ fun GlassBox(
     val interaction = remember { MutableInteractionSource() }
     val clickable = if (onClick != null) {
         Modifier
-            .then(if (jellyPress) Modifier.glassJellyPress(interaction, intensity = 0.9f) else Modifier.glassPress(interaction))
+            .then(
+                if (jellyPress) {
+                    Modifier.glassJellyPress(interaction, pressedTint = palette.tint, shape = shape)
+                } else {
+                    Modifier.glassPress(interaction)
+                }
+            )
             .clip(shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
     } else {
@@ -331,6 +343,20 @@ fun PageHeader(
             Text(subtitle, color = palette.ink.copy(alpha = 0.72f), fontSize = 12.sp)
         }
     }
+}
+
+/**
+ * 调色板切换用 M3E 效果弹簧（临界阻尼，不回弹）平滑过渡；减少动效时 150ms tween。
+ */
+@Composable
+fun animatedGlassPalette(target: GlassPalette): GlassPalette {
+    val motion = LocalGlassMotionEnabled.current
+    val spec: AnimationSpec<Color> = if (motion) GlassMotion.expressiveDefaultEffects() else tween(150)
+    val tint by animateColorAsState(target.tint, spec, label = "paletteTint")
+    val deep by animateColorAsState(target.tintDeep, spec, label = "paletteDeep")
+    val rim by animateColorAsState(target.rim, spec, label = "paletteRim")
+    val ink by animateColorAsState(target.ink, spec, label = "paletteInk")
+    return remember(tint, deep, rim, ink) { GlassPalette(tint, deep, rim, ink) }
 }
 
 fun Color.hexArgb(): String = "#%08X".format(toArgb())

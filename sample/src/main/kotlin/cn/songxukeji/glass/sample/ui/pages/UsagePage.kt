@@ -45,6 +45,7 @@ import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
 import cn.songxukeji.glass.GlassTheme
 import cn.songxukeji.glass.glassJellyPress
+import cn.songxukeji.glass.glassMotionSpec
 import cn.songxukeji.glass.sample.ui.GlassBox
 import cn.songxukeji.glass.sample.ui.GlassPanel
 import cn.songxukeji.glass.sample.ui.GlassPill
@@ -310,7 +311,7 @@ fun UsagePage(
         var morphed by remember { mutableStateOf(false) }
         val morphProgress by animateFloatAsState(
             targetValue = if (morphed) 1f else 0f,
-            animationSpec = GlassMotion.expressiveDefaultSpatial(),
+            animationSpec = glassMotionSpec(GlassMotion.expressiveDefaultSpatial()),
             label = "shapeMorph",
         )
         val morphShape = remember(morph, morphProgress) { MaterialMorphShape(morph, morphProgress) }
@@ -327,7 +328,7 @@ fun UsagePage(
                 Box(
                     modifier = Modifier
                         .size(72.dp)
-                        .glassJellyPress(morphInteraction, intensity = 0.8f)
+                        .glassJellyPress(morphInteraction, pressedTint = palette.tint, shape = morphShape)
                         .seaGlass(
                             backdrop = backdrop,
                             style = style.copy(

@@ -51,6 +51,7 @@ fun TideglassFitness(backdrop: GlassBackdrop, onBack: () -> Unit) {
     val ink = brand.ink
     val cardStyle = tideCardStyle(cornerRadius = 28.dp)
     var range by remember { mutableIntStateOf(0) }
+    var dockIndex by remember { mutableIntStateOf(0) }
     val kmValues = listOf("15.3", "61.8", "214")
     val goalTexts = listOf(
         "9.7 km to your 25 km goal",
@@ -294,12 +295,19 @@ fun TideglassFitness(backdrop: GlassBackdrop, onBack: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TideDockContainer(backdrop, brand, modifier = Modifier.weight(1f)) {
-                TideDockTab("Today", TideGlyph.Chart, brand, Modifier.weight(1f), selected = true)
-                TideDockTab("Plan", TideGlyph.Calendar, brand, Modifier.weight(1f), badge = "1")
-                TideDockTab("Routes", TideGlyph.Route, brand, Modifier.weight(1f))
-                TideDockTab("You", TideGlyph.User, brand, Modifier.weight(1f))
-            }
+            TideDock(
+                backdrop = backdrop,
+                brand = brand,
+                items = listOf(
+                    TideDockItem("Today", TideGlyph.Chart),
+                    TideDockItem("Plan", TideGlyph.Calendar, badge = "1"),
+                    TideDockItem("Routes", TideGlyph.Route),
+                    TideDockItem("You", TideGlyph.User),
+                ),
+                selectedIndex = dockIndex,
+                onSelect = { dockIndex = it },
+                modifier = Modifier.weight(1f),
+            )
             Spacer(Modifier.width(10.dp))
             TideCircleButton(backdrop, brand, TideGlyph.Play, size = 56.dp, deep = true, onClick = {})
         }

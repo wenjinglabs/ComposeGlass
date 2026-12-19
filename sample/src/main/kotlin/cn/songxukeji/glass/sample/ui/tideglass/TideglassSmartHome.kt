@@ -1,5 +1,6 @@
 package cn.songxukeji.glass.sample.ui.tideglass
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -39,8 +40,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.songxukeji.glass.GlassBackdrop
+import cn.songxukeji.glass.GlassMotion
+import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.glassBackdrop
 import cn.songxukeji.glass.glassJellyPress
+import cn.songxukeji.glass.glassMotionSpec
 import cn.songxukeji.glass.seaGlass
 
 @Composable
@@ -55,6 +59,7 @@ fun TideglassSmartHome(backdrop: GlassBackdrop, onBack: () -> Unit) {
     var floorLampOn by remember { mutableStateOf(false) }
     var blindsOpen by remember { mutableStateOf(false) }
     var speakerPlaying by remember { mutableStateOf(true) }
+    var dockIndex by remember { mutableIntStateOf(0) }
 
     Box(Modifier.fillMaxSize()) {
         TideglassBackground(
@@ -250,20 +255,23 @@ fun TideglassSmartHome(backdrop: GlassBackdrop, onBack: () -> Unit) {
         }
 
         // Bottom dock
-        TideDockContainer(
+        TideDock(
             backdrop = backdrop,
             brand = brand,
+            items = listOf(
+                TideDockItem("Home", TideGlyph.Home),
+                TideDockItem("Energy", TideGlyph.Bolt),
+                TideDockItem("Activity", TideGlyph.Bell),
+                TideDockItem("Settings", TideGlyph.Sliders),
+            ),
+            selectedIndex = dockIndex,
+            onSelect = { dockIndex = it },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .fillMaxWidth(),
-        ) {
-            TideDockTab("Home", TideGlyph.Home, brand, Modifier.weight(1f), selected = true)
-            TideDockTab("Energy", TideGlyph.Bolt, brand, Modifier.weight(1f))
-            TideDockTab("Activity", TideGlyph.Bell, brand, Modifier.weight(1f))
-            TideDockTab("Settings", TideGlyph.Sliders, brand, Modifier.weight(1f))
-        }
+        )
     }
 }
 
@@ -279,18 +287,35 @@ private fun DeviceTile(
     onClick: () -> Unit = {},
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val style = if (active) {
-        tideDeepStyle(cornerRadius = 30.dp, shadowRadius = 12.dp, shadowAlpha = 0.18f)
-            .copy(frostRadius = 10.dp)
-    } else {
-        tideCardStyle(cornerRadius = 30.dp, tintDensity = 0.14f, shadowRadius = 12.dp, shadowAlpha = 0.12f)
-    }
-    val palette = if (active) brand.deepPalette else brand.cardPalette
-    val contentColor = if (active) Color.White else brand.ink
+    val activeFraction by animateFloatAsState(
+        targetValue = if (active) 1f else 0f,
+        animationSpec = glassMotionSpec(GlassMotion.expressiveFastEffects()),
+        label = "deviceActive",
+    )
+    val palette = GlassPalette(
+        tint = lerp(brand.cardPalette.tint, brand.deepPalette.tint, activeFraction),
+        tintDeep = lerp(brand.cardPalette.tintDeep, brand.deepPalette.tintDeep, activeFraction),
+        rim = lerp(brand.cardPalette.rim, brand.deepPalette.rim, activeFraction),
+        ink = lerp(brand.cardPalette.ink, brand.deepPalette.ink, activeFraction),
+    )
+    val style = tideDeepStyle(
+        cornerRadius = 30.dp,
+        shadowRadius = 12.dp,
+        shadowAlpha = lf(0.12f, 0.18f, activeFraction),
+    ).copy(
+        frostRadius = 10.dp,
+        tintDensity = lf(0.14f, 0.90f, activeFraction),
+        coarseness = lf(0.20f, 0.16f, activeFraction),
+        rimGlow = lf(0.55f, 0.42f, activeFraction),
+        thickness = lf(5f, 8f, activeFraction).dp,
+        transmission = lf(0.42f, 0.32f, activeFraction),
+    )
+    val contentColor = lerp(brand.ink, Color.White, activeFraction)
+    val iconBackground = Color.White.copy(alpha = lf(0.68f, 0.22f, activeFraction))
     Row(
         modifier = modifier
             .height(74.dp)
-            .glassJellyPress(interaction, intensity = 0.7f)
+            .glassJellyPress(interaction, pressedTint = brand.tint, shape = RoundedCornerShape(30.dp))
             .seaGlass(backdrop = backdrop, style = style, palette = palette, shape = RoundedCornerShape(30.dp))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 12.dp),
@@ -301,7 +326,7 @@ private fun DeviceTile(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
-                .background(if (active) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.68f)),
+                .background(iconBackground),
             contentAlignment = Alignment.Center,
         ) {
             TideIcon(glyph, contentColor, 19.dp)
@@ -316,10 +341,12 @@ private fun DeviceTile(
             )
             Text(
                 subtitle,
-                color = contentColor.copy(alpha = if (active) 0.86f else 0.64f),
+                color = contentColor.copy(alpha = lf(0.64f, 0.86f, activeFraction)),
                 fontSize = 11.sp,
                 maxLines = 1,
             )
         }
     }
 }
+
+private fun lf(from: Float, to: Float, fraction: Float): Float = from + (to - from) * fraction

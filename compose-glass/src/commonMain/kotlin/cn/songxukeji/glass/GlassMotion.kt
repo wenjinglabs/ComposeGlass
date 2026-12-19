@@ -3,11 +3,14 @@ package cn.songxukeji.glass
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 
@@ -41,7 +44,27 @@ object GlassMotion {
 }
 
 /**
- * 按压回弹：按下时按 M3E expressive fast spatial spring 缩放到 [pressedScale]，松手弹回。
+ * 是否启用弹簧/形变动效。设为 false 即「减少动效」：
+ * - [glassPress] / [glassJellyPress] 不再缩放或挤压，改为 85% 不透明度 + tint（Tideglass 规范）
+ * - 示例里的颜色/过渡用 150ms 无回弹 tween（辅助函数 `glassMotionSpec`）
+ */
+val LocalGlassMotionEnabled = staticCompositionLocalOf { true }
+
+/** 减少动效时把任意弹簧/关键帧 spec 降级为 150ms 无回弹 tween。 */
+@Composable
+fun <T> glassMotionSpec(spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> {
+    return if (LocalGlassMotionEnabled.current) spec else tween(150)
+}
+
+/** 减少动效时直接跳到终态（不需要动画的属性）。 */
+@Composable
+fun <T> glassMotionSnapSpec(spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> {
+    return if (LocalGlassMotionEnabled.current) spec else snap()
+}
+
+/**
+ * 按压回弹：按下时按动画 spec（默认 M3E expressive fast spatial spring）缩放到 [pressedScale]，
+ * 松手弹回。开启减少动效时不缩放，改为 150ms 内淡到 85% 不透明度。
  * 与 `Modifier.clickable(interactionSource = interactionSource, indication = null)` 搭配使用。
  */
 @Composable
@@ -51,14 +74,21 @@ fun Modifier.glassPress(
     pressedScale: Float = 0.95f,
     animationSpec: FiniteAnimationSpec<Float> = GlassMotion.ExpressiveFastSpatial,
 ): Modifier {
+    val motionEnabled = LocalGlassMotionEnabled.current
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed && enabled) pressedScale else 1f,
-        animationSpec = animationSpec,
+        targetValue = if (pressed && enabled && motionEnabled) pressedScale else 1f,
+        animationSpec = if (motionEnabled) animationSpec else snap(),
         label = "glassPress",
+    )
+    val alpha by animateFloatAsState(
+        targetValue = if (pressed && enabled && !motionEnabled) 0.85f else 1f,
+        animationSpec = tween(150),
+        label = "glassPressAlpha",
     )
     return this.graphicsLayer {
         scaleX = scale
         scaleY = scale
+        this.alpha = alpha
     }
 }

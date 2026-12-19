@@ -54,6 +54,8 @@ fun PlaygroundPage(
     palette: GlassPalette,
     dynamicColor: Boolean,
     m3Role: cn.songxukeji.glass.GlassColorRole,
+    reducedMotion: Boolean,
+    onReducedMotionChange: (Boolean) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
     onM3RoleChange: (cn.songxukeji.glass.GlassColorRole) -> Unit,
     onPaletteSelected: (Int) -> Unit,
@@ -275,6 +277,12 @@ fun PlaygroundPage(
                 checked = forceFallback,
                 palette = palette,
                 onCheckedChange = { forceFallback = it },
+            )
+            ToggleRow(
+                label = "减少动效（150ms 无回弹）",
+                checked = reducedMotion,
+                palette = palette,
+                onCheckedChange = onReducedMotionChange,
             )
             Spacer(Modifier.height(10.dp))
             GlassPill(
