@@ -1,7 +1,7 @@
 # Compose Glass — 海盐玻璃 Compose Multiplatform 库设计
 
 - 日期：2026-12-19
-- 状态：已通过对话确认，待用户审阅本文件
+- 状态：已通过用户确认（含 gallery 示例与雷电模拟器测试要求）
 - 仓库：`<repo>`
 - 坐标：`cn.songxukeji.glass:compose-glass:0.1.0`
 - 许可证：Apache-2.0
@@ -17,9 +17,9 @@
 
 ### v0.1 范围
 
-做：材质核心 `Modifier.seaGlass`、`GlassStyle`、`GlassPalette`、`GlassTheme`、`GlassBackdrop` 包装、桌面示例应用、单测与文档。
+做：材质核心 `Modifier.seaGlass`、`GlassStyle`、`GlassPalette`、`GlassTheme`、`GlassBackdrop` 包装、**Android gallery 示例应用（对标 Android 官方 M3 Expressive gallery 的用法演示）**、单测、离屏渲染冒烟测试、在**新建的雷电模拟器实例**上真机验证 gallery、文档。
 
-不做：组件库（Button/TopAppBar 等）、流体 SDF 合并、iOS/Web 目标声明、Maven Central 发布配置、Android 真机示例 App。
+不做：库本身的高层组件（Button/TopAppBar 等不进入库 API，仅在 gallery 示例里以用法演示的形式组合 `Modifier.seaGlass` 实现）、流体 SDF 合并、iOS/Web 目标声明、Maven Central 发布配置。
 
 ### 关键决策记录
 
@@ -28,9 +28,11 @@
 | 与 Backdrop 的关系 | 依赖 Maven 上的 `io.github.kyant0:backdrop:2.0.2`，不 fork 源码 |
 | 对标参考 | 自研；不基于 mweinbach/SeaGlass 二开（无许可证、仅 Android、未验证可构建） |
 | 平台 | Compose Multiplatform：Android + desktop(JVM) 目标；源集分层预留 iOS |
-| 命名 | 目录 `ComposeGlass`，包名/group `cn.songxukeji.glass`，库模块 `compose-glass`，sample id `cn.songxukeji.glass.sample` |
+| 命名 | 目录 `ComposeGlass`，包名/group `cn.songxukeji.glass`，库模块 `compose-glass`，示例应用 id `cn.songxukeji.glass.sample` |
 | 发布 | v0.1.0 只发 `mavenLocal` |
 | 工具链 | Kotlin 2.5.0、Compose Multiplatform 1.13.0、AGP 9.5.3、Gradle 9.9.2、JDK 17；Android minSdk 24、compileSdk 37 |
+| 示例形态 | Android gallery 应用（类似 M3 Expressive gallery：多页面展示材质/调色板/实时调参与用法场景） |
+| 真机测试 | 用 `C:\leidian\LDPlayer14\ldconsole.exe` 新建名为 `ComposeGlass` 的雷电模拟器实例，安装 debug APK 并逐页截图验证 |
 
 ## 2. 工程结构
 
@@ -54,19 +56,33 @@ ComposeGlass/
 │       │   └── internal/
 │       │       ├── Oklab.kt                 # sRGB <-> Oklab、Beer-Lambert 透射
 │       │       ├── SeaGlassSurfaceShader.kt # 体积染色 + 颗粒 + 粉笔边覆盖层（AGSL/SkSL）
-│       │       └── FallbackSurface.kt       # 无 shader 时的 Compose 渐变 + 描边退化绘制
-│       └── commonTest/kotlin/cn/songxukeji/glass/
-│           └── ...                          # Oklab / 透射率 / 调色板 / 预设单测
-└── sample/
-    ├── build.gradle.kts           # Compose Desktop 应用
-    └── src/main/kotlin/cn/songxukeji/glass/sample/Main.kt
+│       │       ├── FallbackSurface.kt       # 无 shader 时的 Compose 渐变 + 描边退化绘制
+│       │       └── ShapeSupport.kt          # 形状判断（圆角矩形才能走 lens）
+│       ├── commonTest/kotlin/cn/songxukeji/glass/
+│       │   └── ...                          # Oklab / 透射率 / 调色板 / 预设 / 形状判断单测
+│       └── desktopTest/kotlin/cn/songxukeji/glass/
+│           └── OffscreenRenderTest.kt       # 桌面离屏渲染冒烟测试（shader 编译 + 输出非空白）
+└── sample/                        # Android gallery 应用（com.android.application，依赖 :compose-glass）
+    ├── build.gradle.kts
+    └── src/main/
+        ├── AndroidManifest.xml
+        ├── res/values/{strings,themes}.xml
+        └── kotlin/cn/songxukeji/glass/sample/
+            ├── MainActivity.kt           # 入口 + 底部导航/页面切换 + 背景激励层
+            ├── GalleryBackground.kt      # 高对比可滚动背景（让折射/模糊可见）
+            ├── pages/
+            │   ├── HomePage.kt           # 总览：hero 玻璃卡、调色板快览、说明
+            │   ├── PalettePage.kt        # 8 套调色板玻璃卡片墙
+            │   ├── PlaygroundPage.kt     # 实时调参（预设、调色板、滑杆、退化模拟）
+            │   └── UsagePage.kt          # 用法演示：玻璃卡/胶囊/悬浮底栏/搜索栏/按钮/FAB/弹层
+            └── components/               # 仅示例使用：用 Modifier.seaGlass 拼出来的演示控件
 ```
 
 说明：
 
-- 库的 Android 目标用 AGP 9 的 KMP 库插件 `com.android.kotlin.multiplatform.library`（与 Backdrop 自身一致）。
+- 库的 Android 目标用 AGP 9 的 KMP 库插件 `com.android.kotlin.multiplatform.library`（与 Backdrop 自身一致）；`sample` 是普通 Android 应用模块（`com.android.application` + Compose 编译器）。
 - 源集按 KMP 默认层级划分；只有 desktop(JVM) 和 android 两个编译目标在 v0.1 启用，iOS 以后按 `skikoMain` 思路追加。
-- `sample` 是纯桌面 JVM 应用，便于在 Windows 上直接 `./gradlew :sample:run` 验证。
+- 不单独做桌面示例窗口；桌面 JVM 通过离屏渲染测试守住 shader 与材质管线。
 
 ## 3. 公开 API
 
@@ -131,8 +147,8 @@ data class GlassStyle(
 }
 ```
 
-- 以上默认值为起始值，在第 5 步做示例时结合实际观感微调；预设与默认值以最终代码为准并同步写入 README。
-- `Float` 取值范围在 `init` 或文档中约束为 `0..1`；`glass` 绘制时对越界值做 `coerceIn` 兜底。
+- 以上默认值为起始值，在实机 gallery 调参时结合实际观感微调；预设与默认值以最终代码为准并同步写入 README。
+- `Float` 取值范围为 `0..1`；绘制时对越界值做 `coerceIn` 兜底。
 
 ### 3.4 GlassPalette
 
@@ -198,7 +214,7 @@ fun GlassTheme(
    - 不支持时走 `internal/FallbackSurface.kt`：圆角裁剪 + 线性渐变（`tint` → `tintDeep`，alpha 由 `tintDensity` 决定）+ 内描边亮边（`rim`，alpha 由 `rimGlow` 决定）。
 4. **内容**：Compose 正常绘制；`onDrawFront` 不使用。
 
-`shape` 非圆角矩形时：Backdrop `lens` 只接受 `RoundedRectangularShape` / `AbsoluteRoundedCornerShape` / `CornerBasedShape`，其他 shape 会抛 `UnsupportedOperationException`，因此只在 shape 属于这三类时才加入 `lens(...)`；否则跳过折射，仅保留模糊、色控、覆盖层与阴影。
+`shape` 非圆角矩形时：Backdrop `lens` 只接受 `RoundedRectangularShape` / `AbsoluteRoundedCornerShape` / `CornerBasedShape`，其他 shape 会抛 `UnsupportedOperationException`，因此只在 shape 属于这三类时才加入 `lens(...)`；否则跳过折射，仅保留模糊、色控、覆盖层与阴影。形状判断收在 `internal/ShapeSupport.kt`（纯函数，可单测）。
 
 ### 4.2 各平台表现
 
@@ -217,14 +233,26 @@ fun GlassTheme(
 - 绘制走 Backdrop 的 Modifier.Node 路径（`drawBackdrop`），参数变化通过 `update` 触发重绘而不重组上层 Composable。
 - `GlassStyle` / `GlassPalette` 为 `@Immutable` data class，可被 `remember` 稳定缓存。
 
-## 5. 示例应用（`sample`）
+## 5. Gallery 示例应用（`sample`）
 
-- `./gradlew :sample:run` 打开单个可交互窗口：
-  - 背景：高对比彩色渐变 + 可滚动的内容列表/彩色图形，让模糊、折射、色散可见；
-  - 背景容器挂 `rememberGlassBackdrop()` + `Modifier.glassBackdrop(backdrop)`；
-  - 前景：几张悬浮玻璃卡片/胶囊（`Modifier.seaGlass` 配对 `.clip(shape)`），并排展示 8 套调色板；
-  - 控制面板：切调色板、切预设（Thin / Regular / Thick / Clear）、滑杆实时调 `frostRadius`、`refractionHeight`、`refractionAmount`、`tintDensity`、`coarseness`、`rimGlow`，以及「模拟退化外观」开关（强制走渐变+亮边路径）。
-- 另加一个无头冒烟测试（JVM 测试）：用 Compose Desktop 离屏场景把带 `seaGlass` 的卡片渲染成 PNG，断言渲染过程不抛异常、输出非空白；用于防 shader 语法回归。
+对标 Android 官方 M3 Expressive gallery 的「目录式」演示：单 App + 底部玻璃导航切换页面，所有页面共享一个高对比动态背景层（`rememberGlassBackdrop` + `Modifier.glassBackdrop`），背景包含彩色渐变、图形与可滚动列表，让折射/模糊/色散肉眼可见。
+
+页面：
+
+1. **Home（总览）**：顶部玻璃顶栏 + hero 玻璃卡片（标题、副标题、说明），下面一排小玻璃胶囊展示 8 套调色板的迷你预览，说明如何接入（`rememberGlassBackdrop` / `glassBackdrop` / `seaGlass` 三步）。
+2. **Palettes（调色板）**：8 套调色板各一张玻璃卡片（名称、色值、`tint/tintDeep/rim/ink` 色块、示例文字），点击可切换全局 `GlassTheme` 调色板。
+3. **Playground（实时调参）**：预设选择（Thin/Regular/Thick/Clear）、调色板选择、滑杆控制 `frostRadius`、`refractionHeight`、`refractionAmount`、`tintDensity`、`coarseness`、`rimGlow`、`saturation`，开关 `chromaticAberration` 与「模拟降级」（强制走渐变+亮边路径），实时预览卡片。
+4. **Usage（用法场景）**：用 `Modifier.seaGlass` 组合出常用 UI 形态，展示库的用法（这些控件只在示例中，不进入库）：
+   - 玻璃卡片 / 列表项（内容 `.clip(shape)`）
+   - 玻璃胶囊 / FilterChip 行
+   - 玻璃按钮（普通 + 图标按钮）
+   - 悬浮玻璃底栏（Tab 导航）
+   - 玻璃搜索栏 / 输入框外观
+   - 玻璃 FAB / 扩展 FAB
+   - 玻璃弹层卡片（Dialog / BottomSheet 样式）
+   - 圆形/胶囊玻璃与异形 Shape 退化演示（如 `CircleShape` 不走 lens）
+
+底部导航使用应用滚动内容之上悬浮的玻璃条，每个页面切换都叠加在同一个背景层上。
 
 ## 6. 验证与完成标准
 
@@ -232,25 +260,27 @@ fun GlassTheme(
    - Oklab sRGB 往返误差在容差内；
    - Beer-Lambert 透射率随厚度/浓度单调递减，边界值正确（0 浓度 = 原色）；
    - 8 套调色板与 4 个预设的构造、取值范围合法；
-   - 非圆角矩形 Shape 时 lens 被跳过（参数选择函数返回预期结果）；
-   - 退化路径的配色选择（alpha / 混合色）符合预期。
-2. `./gradlew :compose-glass:compileKotlinDesktop`（或对应任务）与 `./gradlew :compose-glass:compileAndroidMain` 编译通过（Android 与 JVM 双目标）。
-3. `./gradlew :sample:run` 人工查看 + 无头渲染冒烟测试通过。
-4. `./gradlew :compose-glass:publishToMavenLocal` 产出 `cn.songxukeji.glass:compose-glass:0.1.0`。
-5. README 包含安装、Quickstart、调色板表、平台能力矩阵、致谢与许可说明；仓库有 Apache-2.0 `LICENSE`，README/NOTICE 注明依赖 Apache-2.0 的 Backdrop，以及思路参考 mttmcknn/sea-glass（Apache-2.0）与 mweinbach/SeaGlass（无 LICENSE，仅思路参考）。
+   - 非圆角矩形 Shape 时 lens 被跳过（`ShapeSupport` 判断返回预期结果）；
+   - 退化路径的配色选择（alpha / 混合色）符合预期；
+   - 桌面离屏渲染冒烟测试：把带 `seaGlass` 的卡片渲染成 PNG（Skiko 场景），断言不抛异常、输出非空白（防 shader 语法回归）。
+2. `./gradlew :compose-glass:compileKotlinDesktop` 与 `./gradlew :compose-glass:compileAndroidMain`（或对应 KMP 任务）编译通过。
+3. `./gradlew :sample:assembleDebug` 生成 debug APK。
+4. **雷电模拟器验证**：用 `C:\leidian\LDPlayer14\ldconsole.exe` 新建名为 `ComposeGlass` 的实例（1080x1920，dpi 480），启动并等待开机完成；通过 adb 安装 `sample-debug.apk`、启动 `cn.songxukeji.glass.sample/.MainActivity`，依次截取 Home / Palettes / Playground / Usage 页面截图确认：玻璃卡可见、背景采样与模糊生效、无崩溃（logcat 无 FATAL）。若模拟器为 Android 13+ 应看到完整效果（含折射）；若低于 13 记录实际退化表现。
+5. `./gradlew :compose-glass:publishToMavenLocal` 产出 `cn.songxukeji.glass:compose-glass:0.1.0`。
+6. README 包含安装、Quickstart、调色板表、平台能力矩阵、gallery 截图/说明、致谢与许可说明；仓库有 Apache-2.0 `LICENSE`，README/NOTICE 注明依赖 Apache-2.0 的 Backdrop，以及思路参考 mttmcknn/sea-glass（Apache-2.0）与 mweinbach/SeaGlass（无 LICENSE，仅思路参考）。
 
 ## 7. 实现顺序
 
-1. 工程骨架：Gradle KMP 配置、wrapper、`.gitignore`、Apache-2.0 LICENSE、空模块可配置/编译。
+1. 工程骨架：Gradle KMP 配置、wrapper、`.gitignore`、Apache-2.0 LICENSE、空模块可配置/编译；同时新建并启动 `ComposeGlass` 雷电模拟器实例（后台）。
 2. `internal/Oklab.kt` + `GlassPalette` + `GlassStyle` + `GlassTheme` + 单测。
-3. `GlassBackdrop` 包装 + `Modifier.seaGlass` 接 Backdrop（阴影 / 模糊 / 色控 / 折射，含形状守卫与退化检测）。
-4. `SeaGlassSurfaceShader` 覆盖层 + `FallbackSurface` 退化路径 + 与 style/palette 接线。
-5. `sample` 桌面示例 + 离屏渲染冒烟测试。
-6. README、`publishToMavenLocal` 验证、按约定提交。
+3. `GlassBackdrop` 包装 + `Modifier.seaGlass` 接 Backdrop（阴影 / 模糊 / 色控 / 折射，含形状守卫与退化检测，`ShapeSupport` + 单测）。
+4. `SeaGlassSurfaceShader` 覆盖层 + `FallbackSurface` 退化路径 + 与 style/palette 接线 + 桌面离屏渲染冒烟测试。
+5. `sample` Android gallery 应用（4 个页面 + 背景层 + 玻璃导航）。
+6. 在雷电模拟器实例上安装、逐页截图验证并根据观感调参；回写 README、`publishToMavenLocal` 验证、按约定提交。
 
 ## 8. 风险与备注
 
 - **工具链较新**：Backdrop 2.0.2 要求 Kotlin 2.4.21+ / Compose 1.13.0；本设计采用 Kotlin 2.5.0 / CMP 1.13.0 / AGP 9.5.3 / Gradle 9.9.2（本机已缓存 Gradle 9.9.2 与 android-37.x SDK），首次拉依赖需要网络代理可用。
-- **shader 方言**：覆盖层 shader 需写成 Backdrop 支持的 AGSL/SkSL 公共子集；以桌面离屏冒烟测试和示例实跑为准，必要时以两层 Compose 渐变替代颗粒以外的高级效果。
-- **Android 端运行验证**：v0.1 只保证编译与单测；Android 13+ 真机渲染效果在下一版加 `androidSample` 时验证。
-- **视觉调参**：预设数值（模糊、折射、染色、颗粒、亮边）在示例阶段定稿并回写 README；单测只锁定不变量（范围、单调性、退化选择），不锁具体像素。
+- **shader 方言**：覆盖层 shader 需写成 Backdrop 支持的 AGSL/SkSL 公共子集；以桌面离屏冒烟测试和雷电模拟器实跑为准，必要时以 Compose 渐变替代高级效果。
+- **模拟器版本**：先确认新建的 LDPlayer14 实例的 Android API 等级；低于 33 时走退化路径，需要在 README 的验证记录里注明，并可考虑用已有更高版本实例/更换镜像补测完整效果。
+- **视觉调参**：预设数值（模糊、折射、染色、颗粒、亮边）在 gallery 实机调参阶段定稿并回写 README；单测只锁定不变量（范围、单调性、退化选择），不锁具体像素。
