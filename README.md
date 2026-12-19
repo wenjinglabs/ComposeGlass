@@ -1,23 +1,43 @@
 # Compose Glass — 海盐玻璃（Sea Glass）for Compose Multiplatform
 
-基于 [Kyant Backdrop](https://github.com/Kyant0/AndroidLiquidGlass) 的海盐玻璃 Compose Multiplatform 库：粉彩磨砂、圆润透光边缘、细沙蚀刻的哑光质感，并真实施加背景采样、模糊、边缘折射与色散。
+基于 [Kyant Backdrop](https://github.com/Kyant0/AndroidLiquidGlass) 的海盐玻璃 Compose Multiplatform 库：粉彩磨砂、seeded 磨圆轮廓、细沙蚀刻的哑光质感，并真实采样、模糊、折射玻璃背后的内容。
+
+配方字段与磨圆轮廓参照 [mttmcknn/sea-glass](https://github.com/mttmcknn/sea-glass)（Apache-2.0）已验证的海玻璃材质；使用规则参照 Apple HIG Liquid Glass 与 [Tideglass Standard](https://github.com/cocaina999/Tideglass-standard)（见 [docs/usage-guidelines.md](docs/usage-guidelines.md)）。
 
 | Home | Palettes | Playground | Usage |
 |---|---|---|---|
 | ![Home](docs/verification/01-home.png) | ![Palettes](docs/verification/02-palettes.png) | ![Playground](docs/verification/03-playground.png) | ![Usage](docs/verification/04-usage.png) |
 
+Tumbled 预设（seeded 磨圆轮廓，`tumble = 0.055`）：
+
+![Tumbled](docs/verification/11-playground-tumbled.png)
+
 ## 特性
 
 - **真实背景采样**：通过 Backdrop 的 `LayerBackdrop` 捕获背景，玻璃覆盖在滚动/动画/彩色内容之上会实时模糊与折射。
-- **海盐材质层**：一个 AGSL/SkSL `RuntimeShader` 同时完成 Oklab 体积染色、沙蚀颗粒（`coarseness`）与粉笔感边缘亮光（`rimGlow`）；Android 13+ 与桌面 Skia 共用同一份 shader 源码。
-- **自动退化**：无 RuntimeShader 时退化为 Compose 渐变染色 + 描边亮边；非圆角矩形 Shape 自动跳过折射（Backdrop lens 限制）。
-- **8 套调色板**：Seafoam Mint / Cobalt Tide / Beach Amber / Sea Lavender / Rose Quartz / Kelp Forest / Milk Glass / Obsidian Tide。
-- **主题**：`GlassTheme` 提供默认 `GlassStyle` 与 `GlassPalette`，也可逐处显式传参。
-- **Gallery 示例**：`sample` 模块是一个对标 M3 Expressive gallery 的 Android 演示应用（Home / Palettes / Playground / Usage）。
+- **海盐材质层**：一个 AGSL/SkSL `RuntimeShader` 完成 Oklab 体积染色（`tintDensity` + `thickness` + `bulge`）、沙蚀颗粒（`coarseness`）、按受光方向的粉笔感边缘亮带（`rimGlow` + `lightDegrees`）与底部透射光（`transmission`）；Android 13+ 与桌面 Skia 共用同一份 shader 源码。
+- **磨圆轮廓**：`tumble`（0..0.065）+ `seed` 生成可复现的不规则磨圆轮廓（移植自 mttmcknn/sea-glass 的 seeded 轮廓 + 周期 B 样条）；`tumble > 0` 时自动跳过只能作用于规整圆角矩形的折射。
+- **自动退化**：无 RuntimeShader 时退化为 Compose 渐变染色 + 描边亮边；非圆角矩形 Shape 自动跳过折射。
+- **8 套调色板** + `GlassTheme` 默认样式；4 个通用预设（Thin/Regular/Thick/Clear）+ 3 个参照预设（Reference/Tumbled/Quiet）。
+- **Gallery 示例**：`sample` 模块是对标 M3 Expressive gallery 的 Android 演示应用。
+
+## 与其它库的定位对比
+
+截至 2026-12-20 的公开信息：
+
+| | Compose Glass（本库） | mttmcknn/sea-glass | mariorsh/sea-glass | Kyant Backdrop | Haze 2 / Cloudy |
+|---|---|---|---|---|---|
+| 海盐外观（调色板/颗粒/磨圆轮廓） | ✅ | ✅ | ✅（M3 设计系统） | ❌（液态玻璃） | ❌（模糊/液态玻璃） |
+| 真实背景采样 + 模糊 | ✅（Backdrop） | ❌ 不采样背景 | ⚠️ 可选 Haze 模块 | ✅ | ✅ |
+| 边缘折射 / 色散 | ✅（规整圆角矩形；`tumble>0` 跳过） | ❌ | ❌ | ✅ | Haze Glass / Cloudy lens |
+| 高层组件 | ❌（仅材质核心 + gallery 用法示例） | Button / Surface | 全套 M3 组件 | ❌ | 部分 |
+| KMP 平台 | Android / JVM / WasmJs（编译验证）；iOS 目标仅 macOS 构建启用 | Android / JVM / iOS | Android / JVM / iOS / Wasm | Android / JVM / iOS / macOS / JS / Wasm | Android / iOS / JVM / Wasm |
+| 发布 | Maven Central 配置 + 签名就绪，待首次发布（当前 `publishToMavenLocal`） | Maven Central 0.1.0 | Maven Central 0.2.0 / 0.3.0-alpha01 | Maven Central 2.0.2 | Maven Central |
+| 许可 | Apache-2.0 | Apache-2.0 | Apache-2.0 | Apache-2.0 | Apache-2.0 |
 
 ## 安装
 
-v0.1.0 通过 `publishToMavenLocal` 发布到本机 Maven 仓库：
+本库已配置好 Maven Central 发布与签名（见 [docs/publishing.md](docs/publishing.md)）；首次发布前可先用本机仓库：
 
 ```bash
 ./gradlew :compose-glass:publishToMavenLocal
@@ -25,7 +45,7 @@ v0.1.0 通过 `publishToMavenLocal` 发布到本机 Maven 仓库：
 
 ```kotlin
 repositories {
-    mavenLocal()
+    mavenLocal() // 发布到 Maven Central 后改为（或保留）mavenCentral()
     google()
     mavenCentral()
 }
@@ -46,12 +66,13 @@ fun SeaGlassDemo() {
         // 2. 背景内容挂到 backdrop 上
         VividBackground(Modifier.fillMaxSize().glassBackdrop(backdrop))
 
-        // 3. 前景玻璃：自动采样 backdrop 并裁剪内容到 shape
+        // 3. 前景玻璃：自动采样 backdrop 并按 shape 裁剪内容
         Column(
             modifier = Modifier
                 .padding(24.dp)
                 .seaGlass(
                     backdrop = backdrop,
+                    style = GlassStyle.Tumbled,
                     palette = GlassPalette.SeafoamMint,
                     shape = RoundedCornerShape(28.dp),
                 )
@@ -66,7 +87,7 @@ fun SeaGlassDemo() {
 配主题：
 
 ```kotlin
-GlassTheme(palette = GlassPalette.CobaltTide, style = GlassStyle.Thin) {
+GlassTheme(palette = GlassPalette.CobaltTide, style = GlassStyle.Regular) {
     // Modifier.seaGlass(backdrop) 自动读取 GlassTheme.palette / GlassTheme.style
 }
 ```
@@ -77,7 +98,7 @@ GlassTheme(palette = GlassPalette.CobaltTide, style = GlassStyle.Thin) {
 
 ### `GlassStyle`
 
-| 参数 | 默认 | 说明 |
+| 参数 | 默认 | 范围 / 说明 |
 |---|---|---|
 | `cornerRadius` | `24.dp` | 默认形状圆角 |
 | `frostRadius` | `18.dp` | 背景模糊半径（Backdrop `blur`） |
@@ -85,14 +106,25 @@ GlassTheme(palette = GlassPalette.CobaltTide, style = GlassStyle.Thin) {
 | `refractionAmount` | `20.dp` | 边缘折射强度 |
 | `chromaticAberration` | `false` | 色散开关（Backdrop 色散折射 shader） |
 | `tintDensity` | `0.45f` | 0..1 体积染色强度 |
-| `coarseness` | `0.35f` | 0..1 沙蚀颗粒 / 哑光程度 |
-| `rimGlow` | `0.5f` | 0..1 粉笔感边缘亮光 |
+| `coarseness` | `0.35f` | 0..1 沙蚀颗粒 / 哑光程度（对应参考配方的 grain） |
+| `rimGlow` | `0.5f` | 0..1 粉笔感边缘亮光（静止 1px 亮边） |
 | `saturation` | `1.05f` | 背景色控饱和度 |
 | `brightness` | `0f` | 背景色控亮度 |
 | `shadowRadius` | `16.dp` | 投影半径 |
 | `shadowAlpha` | `0.12f` | 投影透明度 |
+| `tumble` | `0f` | 0..0.065，seeded 磨圆轮廓比例；`>0` 时跳过折射（`lens` 只支持规整圆角矩形） |
+| `thickness` | `6.dp` | 0..14.dp，光学厚度（放大体积染色吸收） |
+| `bulge` | `0.65f` | 0..1，体部鼓胀/弧度 |
+| `transmission` | `0.58f` | 0..1，底部透射光亮带 |
+| `lightDegrees` | `315f` | 受光方位角（0 上，90 右） |
+| `seed` | `42` | 每块玻璃的稳定身份（轮廓确定性变化） |
 
-预设：`Thin`（大模糊、低染色、小折射）、`Regular`（默认）、`Thick`（小模糊、高染色、强颗粒与亮边）、`Clear`（极低染色、高折射、开色散）。
+预设：
+
+| 预设 | 定位 |
+|---|---|
+| `Thin` / `Regular` / `Thick` / `Clear` | 通用四档；`Regular` 走完整折射管线；`Clear` 开色散 |
+| `Reference` / `Tumbled` / `Quiet` | 映射自 mttmcknn/sea-glass 的同名配方（`tumble` 分别为 0.025 / 0.055 / 0.012，带磨圆轮廓，跳过折射） |
 
 ### 调色板 `GlassPalette`
 
@@ -114,15 +146,20 @@ GlassTheme(palette = GlassPalette.CobaltTide, style = GlassStyle.Thin) {
 - `GlassTheme(palette = GlassPalette.SeafoamMint, style = GlassStyle.Regular) { ... }`
 - `LocalGlassPalette` / `LocalGlassStyle` / `GlassTheme.palette` / `GlassTheme.style`
 
+完整使用规则（玻璃放哪里、叠放与模糊预算、可读性）见 [docs/usage-guidelines.md](docs/usage-guidelines.md)。
+
 ## 平台能力矩阵
 
 | 平台 / 版本 | 能力 | 表现 |
 |---|---|---|
-| Android 13+（API 33+） | RenderEffect + AGSL RuntimeShader | 完整：模糊 + 色控 + 折射/色散 + 染色/颗粒/亮边 shader |
+| Android 13+（API 33+） | RenderEffect + AGSL RuntimeShader | 完整：模糊 + 色控 + 折射/色散 + 染色/颗粒/亮边/透射 shader |
 | Android 12（API 31–32） | RenderEffect，无 AGSL | 模糊 + 色控 + 渐变染色 + 描边亮边（无折射/颗粒） |
 | Android 7–11（API 24–30） | Backdrop 效果 no-op | 渐变染色 + 描边亮边 + 阴影 |
 | Desktop JVM（Skiko） | RenderEffect + SkSL RuntimeShader | 完整效果（与 Android 13+ 同一份 shader 源码） |
+| WasmJs（Skiko） | 已通过 `compileKotlinWasmJs` 编译检查 | 渲染未在浏览器实测 |
+| iOS（`iosArm64` / `iosSimulatorArm64`） | 目标仅在 macOS 构建（或 `-Pglass.ios=true`）时声明 | 未在 iOS 设备/模拟器编译验证 |
 | 非圆角矩形 Shape（如 `CutCornerShape`） | 无 lens | 模糊 + 色控 + 染色覆盖层 + 阴影 |
+| `tumble > 0`（Reference/Tumbled/Quiet） | 无 lens（Backdrop 限制） | 模糊 + 色控 + 磨圆轮廓染色/颗粒/亮边/透射 + 阴影 |
 | `forceFallback = true` | 跳过折射与 shader 覆盖层 | 模糊 + 色控 + 渐变染色 + 描边亮边 |
 
 ## Gallery 示例（`sample`）
@@ -133,10 +170,10 @@ adb install -r sample/build/outputs/apk/debug/sample-debug.apk
 adb shell am start -n cn.songxukeji.glass.sample/.MainActivity
 ```
 
-- **Home**：顶栏、hero 玻璃卡、8 套调色板迷你预览、三步接入代码、深色调色板预演
+- **Home**：顶栏、hero 玻璃卡、8 套调色板迷你预览、三步接入代码、深色预演
 - **Palettes**：8 张调色板玻璃卡，点击切换全局主题
-- **Playground**：预设 / 调色板切换、光学参数滑杆（frostRadius、refractionHeight、refractionAmount、tintDensity、coarseness、rimGlow、saturation）、chromaticAberration 与「模拟退化」开关
-- **Usage**：用 `Modifier.seaGlass` 组合出的卡片、胶囊/标签、按钮、搜索栏、列表项、悬浮 Tab 栏、FAB、弹层卡片、圆形与 `CutCornerShape` 退化示例
+- **Playground**：7 个预设（含 Reference/Tumbled/Quiet）、调色板切换、光学参数滑杆、色散与「模拟退化」开关
+- **Usage**：卡片、胶囊/标签、按钮、搜索栏、列表项、悬浮 Tab 栏、FAB、弹层卡片、圆形与 `CutCornerShape` 退化示例
 
 已在雷电模拟器 14 新建实例 `ComposeGlass`（Android 14 / API 34）上逐页验证，见 [验证记录](docs/verification/2026-12-19-ldplayer.md)。
 
@@ -146,20 +183,25 @@ adb shell am start -n cn.songxukeji.glass.sample/.MainActivity
 
 ```bash
 ./gradlew :compose-glass:desktopTest        # 单测 + 桌面离屏渲染冒烟测试
+./gradlew :compose-glass:compileKotlinWasmJs # Wasm 编译检查
 ./gradlew :sample:assembleDebug             # 构建 gallery APK
 ./gradlew :compose-glass:publishToMavenLocal
 ```
 
-桌面离屏冒烟测试会输出 `compose-glass/build/reports/glass/offscreen.png`，用于防止 Shader 语法回归。
+CI（`.github/workflows/ci.yml`）在 push/PR 时执行桌面测试、Wasm 编译检查与 gallery APK 构建；`publish.yml` 在 tag 上手动触发 Maven Central 发布（见 [docs/publishing.md](docs/publishing.md)）。
 
-## 设计文档
+## 文档
 
 - 设计 spec：`docs/superpowers/specs/2026-12-19-compose-glass-design.md`
 - 实现计划：`docs/superpowers/plans/2026-12-19-compose-glass.md`
+- 使用规范：`docs/usage-guidelines.md`
+- 发布说明：`docs/publishing.md`
 - 雷电模拟器验证记录：`docs/verification/2026-12-19-ldplayer.md`
 
 ## 许可与致谢
 
 - 本项目使用 [Apache License 2.0](LICENSE)。
 - 背景捕获、模糊、折射/色散与色控依赖 [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)（`io.github.kyant0:backdrop:2.0.2`，Apache-2.0）。
-- 海盐玻璃的视觉与参数思路参考 [mttmcknn/sea-glass](https://github.com/mttmcknn/sea-glass)（Apache-2.0）与 [mweinbach/SeaGlass](https://github.com/mweinbach/SeaGlass)（仓库无 LICENSE，仅作思路与参数命名参考，未复制其代码）。
+- 海盐配方字段、预设（Reference/Tumbled/Quiet）与 seeded 磨圆轮廓算法移植/适配自 [mttmcknn/sea-glass](https://github.com/mttmcknn/sea-glass)（Apache-2.0）；调色板与材质分层思路亦参考该库。
+- 使用规范参考 Apple HIG Liquid Glass 与 [Tideglass Standard](https://github.com/cocaina999/Tideglass-standard)（社区规范）。
+- 调色板命名与 Oklab 染色概念参考 [mweinbach/SeaGlass](https://github.com/mweinbach/SeaGlass)（仓库无 LICENSE，仅思路与命名参考，未复制代码）。

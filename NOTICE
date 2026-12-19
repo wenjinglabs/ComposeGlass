@@ -7,11 +7,16 @@ This product includes software developed as part of the following projects:
    - Artifact: io.github.kyant0:backdrop:2.0.2
    - URL: https://github.com/Kyant0/AndroidLiquidGlass
    - License: Apache License 2.0
+   - Used for backdrop capture, blur, lens refraction/dispersion, color controls, shadows, and
+     the cross-platform RuntimeShader wrapper.
 
 2. Sea Glass (mttmcknn/sea-glass)
    - URL: https://github.com/mttmcknn/sea-glass
    - License: Apache License 2.0
-   - Used as an inspiration reference for frosted sea-glass materials, palettes and theme structure.
+   - Recipe field names/ranges (tumble, thickness, bulge, transmission, lightDegrees, seed),
+     the Reference / Tumbled / Quiet preset values, and the seeded tumbled contour algorithm
+     (seeded outline + periodic cubic B-spline) were adapted from this project.
+     See compose-glass/src/commonMain/kotlin/cn/songxukeji/glass/internal/Tumble.kt.
 
 3. SeaGlass (mweinbach/SeaGlass)
    - URL: https://github.com/mweinbach/SeaGlass
@@ -19,6 +24,11 @@ This product includes software developed as part of the following projects:
    - Referenced for concept and parameter naming only (sand-tumbled coarseness, Oklab Beer-Lambert
      body tinting, chalky rim, palette names). No source code was copied.
 
-4. kyant0/shapes
+4. Tideglass Standard (cocaina999/Tideglass-standard)
+   - URL: https://github.com/cocaina999/Tideglass-standard
+   - Community-written sea glass usage rules (stacking budgets, blur budgets, material rules)
+     referenced in docs/usage-guidelines.md. No source code was copied.
+
+5. kyant0/shapes
    - Artifact: io.github.kyant0:shapes:1.2.1
    - License: Apache License 2.0
