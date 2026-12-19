@@ -1,0 +1,24 @@
+Compose Glass
+Copyright 2026 songxukeji
+
+This product includes software developed as part of the following projects:
+
+1. Backdrop (Kyant0/AndroidLiquidGlass)
+   - Artifact: io.github.kyant0:backdrop:2.0.2
+   - URL: https://github.com/Kyant0/AndroidLiquidGlass
+   - License: Apache License 2.0
+
+2. Sea Glass (mttmcknn/sea-glass)
+   - URL: https://github.com/mttmcknn/sea-glass
+   - License: Apache License 2.0
+   - Used as an inspiration reference for frosted sea-glass materials, palettes and theme structure.
+
+3. SeaGlass (mweinbach/SeaGlass)
+   - URL: https://github.com/mweinbach/SeaGlass
+   - No license file is present in the repository at the time of reference (2026-12-19).
+   - Referenced for concept and parameter naming only (sand-tumbled coarseness, Oklab Beer-Lambert
+     body tinting, chalky rim, palette names). No source code was copied.
+
+4. kyant0/shapes
+   - Artifact: io.github.kyant0:shapes:1.2.1
+   - License: Apache License 2.0

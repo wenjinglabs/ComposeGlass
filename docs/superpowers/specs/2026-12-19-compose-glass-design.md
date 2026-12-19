@@ -30,7 +30,7 @@
 | 平台 | Compose Multiplatform：Android + desktop(JVM) 目标；源集分层预留 iOS |
 | 命名 | 目录 `ComposeGlass`，包名/group `cn.songxukeji.glass`，库模块 `compose-glass`，示例应用 id `cn.songxukeji.glass.sample` |
 | 发布 | v0.1.0 只发 `mavenLocal` |
-| 工具链 | Kotlin 2.5.0、Compose Multiplatform 1.13.0、AGP 9.5.3、Gradle 9.9.2、JDK 17；Android minSdk 24、compileSdk 37 |
+| 工具链 | Kotlin 2.5.0、Compose Multiplatform 1.13.0、AGP 9.5.3、Gradle 9.9.2、JDK 21（Backdrop 2.0.2 为 Java 21 字节码）；Android minSdk 24、compileSdk 37.2 |
 | 示例形态 | Android gallery 应用（类似 M3 Expressive gallery：多页面展示材质/调色板/实时调参与用法场景） |
 | 真机测试 | 用 `C:\leidian\LDPlayer14\ldconsole.exe` 新建名为 `ComposeGlass` 的雷电模拟器实例，安装 debug APK 并逐页截图验证 |
 
@@ -114,11 +114,13 @@ fun Modifier.seaGlass(
     style: GlassStyle = GlassTheme.style,
     palette: GlassPalette = GlassTheme.palette,
     shape: Shape = RoundedCornerShape(style.cornerRadius),
+    forceFallback: Boolean = false,
 ): Modifier
 ```
 
 - 只暴露一个 `@Composable` 重载，避免与非 composable 重载在 Composable 上下文里产生重载歧义；内部如需拆出非 composable 实现，用 `internal` 函数。
-- 只负责绘制玻璃材质与阴影；**不裁剪内容**。需要内容圆角裁剪时由调用方追加 `.clip(shape)`（示例会演示）。
+- 只负责绘制玻璃材质与阴影；内容由 Backdrop 的图层按 `shape` 自动裁剪（实现后确认），无需额外 `.clip(shape)`。
+- `forceFallback = true` 时跳过折射与覆盖层 shader，强制走模糊+色控+渐变染色+描边亮边的退化外观（供 Playground 预览退化效果）。
 
 ### 3.3 GlassStyle
 
