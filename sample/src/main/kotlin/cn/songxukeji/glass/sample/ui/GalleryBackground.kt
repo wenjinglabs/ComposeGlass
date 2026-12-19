@@ -1,11 +1,5 @@
 package cn.songxukeji.glass.sample.ui
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -37,21 +30,14 @@ private val BackgroundWords = listOf(
 )
 
 /**
- * 高对比动态背景：彩色渐变 + 移动色块 + 斜条纹 + 点阵 + 慢速滚动大字。
- * 用 [cn.songxukeji.glass.glassBackdrop] 挂到 backdrop 上后被前景玻璃实时采样。
+ * 高对比背景：彩色渐变 + 色块 + 斜条纹 + 点阵 + 大字。
+ * 用 [cn.songxukeji.glass.glassBackdrop] 挂到 backdrop 上后被前景玻璃采样。
+ * 背景保持静止（固定相位）：之前用无限动画每帧重绘背景并重录 backdrop 图层，
+ * 会让所有玻璃表面持续重采样/重绘，在模拟器和中低端设备上明显掉帧。
  */
 @Composable
 fun GalleryBackground(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "gallery-bg")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 22000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "phase",
-    )
+    val phase = 0.18f
 
     Box(modifier = modifier) {
         Canvas(Modifier.fillMaxSize()) {

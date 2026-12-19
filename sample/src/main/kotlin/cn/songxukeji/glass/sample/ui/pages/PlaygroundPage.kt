@@ -25,6 +25,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,16 +52,16 @@ import java.util.Locale
 fun PlaygroundPage(
     backdrop: GlassBackdrop,
     palette: GlassPalette,
-    style: GlassStyle,
-    forceFallback: Boolean,
     dynamicColor: Boolean,
     m3Role: cn.songxukeji.glass.GlassColorRole,
     onDynamicColorChange: (Boolean) -> Unit,
     onM3RoleChange: (cn.songxukeji.glass.GlassColorRole) -> Unit,
-    onStyleChange: (GlassStyle) -> Unit,
     onPaletteSelected: (Int) -> Unit,
-    onFallbackChange: (Boolean) -> Unit,
 ) {
+    // 预设/滑杆状态只留在 Playground 内：拖动滑杆只重组本页与预览卡，
+    // 不再让整个 GalleryApp 跟着重组。
+    var style by remember { mutableStateOf(GlassStyle.Regular) }
+    var forceFallback by remember { mutableStateOf(false) }
     val ink = palette.ink
     val baseStyle = cn.songxukeji.glass.GlassTheme.style
     Column(
@@ -144,7 +148,7 @@ fun PlaygroundPage(
                         palette = palette,
                         style = GlassStyle.Regular,
                         selected = entry.style == style,
-                        onClick = { onStyleChange(entry.style) },
+                        onClick = { style = entry.style },
                     )
                 }
             }
@@ -233,38 +237,38 @@ fun PlaygroundPage(
         ) {
             Text("光学参数 Optics", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             ParamSlider("frostRadius", style.frostRadius.value, 0f..40f, "%.0f dp") {
-                onStyleChange(style.copy(frostRadius = it.dp))
+                style = style.copy(frostRadius = it.dp)
             }
             ParamSlider("refractionHeight", style.refractionHeight.value, 0f..28f, "%.0f dp") {
-                onStyleChange(style.copy(refractionHeight = it.dp))
+                style = style.copy(refractionHeight = it.dp)
             }
             ParamSlider("refractionAmount", style.refractionAmount.value, 0f..40f, "%.0f dp") {
-                onStyleChange(style.copy(refractionAmount = it.dp))
+                style = style.copy(refractionAmount = it.dp)
             }
             ParamSlider("tintDensity", style.tintDensity, 0f..1f, "%.2f") {
-                onStyleChange(style.copy(tintDensity = it))
+                style = style.copy(tintDensity = it)
             }
             ParamSlider("coarseness", style.coarseness, 0f..1f, "%.2f") {
-                onStyleChange(style.copy(coarseness = it))
+                style = style.copy(coarseness = it)
             }
             ParamSlider("rimGlow", style.rimGlow, 0f..1f, "%.2f") {
-                onStyleChange(style.copy(rimGlow = it))
+                style = style.copy(rimGlow = it)
             }
             ParamSlider("saturation", style.saturation, 0.5f..1.6f, "%.2f") {
-                onStyleChange(style.copy(saturation = it))
+                style = style.copy(saturation = it)
             }
             Spacer(Modifier.height(6.dp))
             ToggleRow(
                 label = "chromaticAberration 色散",
                 checked = style.chromaticAberration,
                 palette = palette,
-                onCheckedChange = { onStyleChange(style.copy(chromaticAberration = it)) },
+                onCheckedChange = { style = style.copy(chromaticAberration = it) },
             )
             ToggleRow(
                 label = "模拟退化（无折射/颗粒）",
                 checked = forceFallback,
                 palette = palette,
-                onCheckedChange = onFallbackChange,
+                onCheckedChange = { forceFallback = it },
             )
             Spacer(Modifier.height(10.dp))
             GlassPill(
@@ -272,8 +276,8 @@ fun PlaygroundPage(
                 text = "重置为 Regular",
                 palette = palette,
                 onClick = {
-                    onStyleChange(GlassStyle.Regular)
-                    onFallbackChange(false)
+                    style = GlassStyle.Regular
+                    forceFallback = false
                 },
             )
         }

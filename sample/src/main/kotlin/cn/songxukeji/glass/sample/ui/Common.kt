@@ -262,6 +262,7 @@ fun GlassPill(
 ) {
     val pillStyle = style.copy(
         cornerRadius = style.cornerRadius.coerceAtMost(22.dp),
+        frostRadius = 8.dp,
         shadowRadius = 10.dp,
         shadowAlpha = 0.1f,
     )

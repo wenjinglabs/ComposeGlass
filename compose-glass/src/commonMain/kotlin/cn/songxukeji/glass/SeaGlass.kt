@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.unit.dp
+import cn.songxukeji.glass.internal.SeaGlassDrawCache
 import cn.songxukeji.glass.internal.TumbledShape
 import cn.songxukeji.glass.internal.drawFallbackSurface
 import cn.songxukeji.glass.internal.drawSeaGlassSurface
@@ -34,7 +35,8 @@ fun Modifier.seaGlass(
     forceFallback: Boolean = false,
 ): Modifier {
     val shader = rememberSeaGlassSurfaceShader()
-    return remember(this, backdrop, style, palette, shape, forceFallback, shader) {
+    val drawCache = remember { SeaGlassDrawCache() }
+    return remember(this, backdrop, style, palette, shape, forceFallback, shader, drawCache) {
         val lensSupported = !forceFallback && style.tumble <= 0f && shape.supportsBackdropLens()
         val effectiveShape =
             if (style.tumble > 0f && shape.supportsBackdropLens()) {
@@ -92,6 +94,7 @@ fun Modifier.seaGlass(
                         style = style,
                         palette = palette,
                         shape = effectiveShape,
+                        cache = drawCache,
                     )
                 }
             },

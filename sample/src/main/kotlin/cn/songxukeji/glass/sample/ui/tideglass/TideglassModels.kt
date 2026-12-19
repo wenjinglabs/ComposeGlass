@@ -80,7 +80,7 @@ fun tideCardStyle(
     coarseness: Float = 0.20f,
 ): GlassStyle = GlassStyle(
     cornerRadius = cornerRadius,
-    frostRadius = 22.dp,
+    frostRadius = 12.dp,
     refractionHeight = 0.dp,
     refractionAmount = 0.dp,
     chromaticAberration = false,

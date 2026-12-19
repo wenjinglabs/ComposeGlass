@@ -73,8 +73,6 @@ fun GalleryApp() {
     val backdrop = rememberGlassBackdrop()
     var page by remember { mutableStateOf(GalleryPage.Home) }
     var paletteIndex by remember { mutableIntStateOf(0) }
-    var style by remember { mutableStateOf(GlassStyle.Regular) }
-    var forceFallback by remember { mutableStateOf(false) }
     var tideglassScene by remember { mutableStateOf<TideglassScene?>(null) }
     var dynamicColor by remember { mutableStateOf(false) }
     var m3Role by remember { mutableStateOf(GlassColorRole.Primary) }
@@ -114,7 +112,7 @@ fun GalleryApp() {
             return@MaterialExpressiveTheme
         }
 
-        GlassTheme(palette = palette, style = GlassStyle.Regular) {
+        GlassTheme(palette = palette, style = GlassStyle.Regular.copy(frostRadius = 11.dp)) {
             Box(Modifier.fillMaxSize()) {
                 GalleryBackground(
                     modifier = Modifier
@@ -128,7 +126,7 @@ fun GalleryApp() {
                     transitionSpec = {
                         (
                             fadeIn(animationSpec = GlassMotion.expressiveDefaultEffects()) +
-                                slideInHorizontally(animationSpec = GlassMotion.expressiveDefaultSpatial()) { it / 10 }
+                                slideInHorizontally(animationSpec = GlassMotion.expressiveFastSpatial()) { it / 10 }
                             ) togetherWith (
                             fadeOut(animationSpec = GlassMotion.expressiveFastEffects()) +
                                 slideOutHorizontally(animationSpec = GlassMotion.expressiveFastSpatial()) { -it / 12 }
@@ -158,18 +156,14 @@ fun GalleryApp() {
                         GalleryPage.Playground -> PlaygroundPage(
                             backdrop = backdrop,
                             palette = palette,
-                            style = style,
-                            forceFallback = forceFallback,
                             dynamicColor = dynamicColor,
                             m3Role = m3Role,
                             onDynamicColorChange = { dynamicColor = it },
                             onM3RoleChange = { m3Role = it },
-                            onStyleChange = { style = it },
                             onPaletteSelected = {
                                 dynamicColor = false
                                 paletteIndex = it
                             },
-                            onFallbackChange = { forceFallback = it },
                         )
 
                         GalleryPage.Usage -> UsagePage(
@@ -203,6 +197,7 @@ private fun GalleryBottomBar(
 ) {
     val barStyle = GlassStyle.Regular.copy(
         cornerRadius = 30.dp,
+        frostRadius = 12.dp,
         shadowRadius = 18.dp,
         shadowAlpha = 0.2f,
         tintDensity = 0.5f,

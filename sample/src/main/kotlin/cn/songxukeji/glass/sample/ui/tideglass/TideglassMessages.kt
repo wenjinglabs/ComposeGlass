@@ -187,7 +187,7 @@ fun TideglassMessages(backdrop: GlassBackdrop, onBack: () -> Unit) {
                     tintDensity = 0.14f,
                     shadowRadius = 16.dp,
                     shadowAlpha = 0.14f,
-                ).copy(frostRadius = 24.dp)
+                ).copy(frostRadius = 12.dp)
                 Row(
                     modifier = Modifier
                         .weight(1f)
@@ -257,7 +257,7 @@ private fun InBubble(
         tintDensity = 0.10f,
         shadowRadius = 12.dp,
         shadowAlpha = 0.10f,
-    ).copy(frostRadius = 20.dp)
+    ).copy(frostRadius = 10.dp)
     TideCard(
         backdrop = backdrop,
         brand = brand,
@@ -281,7 +281,7 @@ private fun OutBubble(
         tintDensity = 0.38f,
         shadowRadius = 12.dp,
         shadowAlpha = 0.10f,
-    ).copy(frostRadius = 20.dp)
+    ).copy(frostRadius = 10.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -332,7 +332,7 @@ private fun PhotoBubble(backdrop: GlassBackdrop, brand: TideglassBrand) {
         tintDensity = 0.12f,
         shadowRadius = 14.dp,
         shadowAlpha = 0.12f,
-    ).copy(frostRadius = 18.dp)
+    ).copy(frostRadius = 10.dp)
     val shape = RoundedCornerShape(20.dp)
     TideCard(
         backdrop = backdrop,

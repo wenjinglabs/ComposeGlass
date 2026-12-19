@@ -281,7 +281,7 @@ private fun DeviceTile(
     val interaction = remember { MutableInteractionSource() }
     val style = if (active) {
         tideDeepStyle(cornerRadius = 30.dp, shadowRadius = 12.dp, shadowAlpha = 0.18f)
-            .copy(frostRadius = 18.dp)
+            .copy(frostRadius = 10.dp)
     } else {
         tideCardStyle(cornerRadius = 30.dp, tintDensity = 0.14f, shadowRadius = 12.dp, shadowAlpha = 0.12f)
     }

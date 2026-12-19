@@ -249,6 +249,13 @@ Home 页的「Tideglass 场景复刻」可全屏打开三个按 [Tideglass Stand
 
 代码位于 `sample/.../ui/tideglass/`：`TideglassModels.kt`、`TideglassCommon.kt`、`TideglassFitness.kt`、`TideglassMessages.kt`、`TideglassSmartHome.kt`、`TideglassReplica.kt`。
 
+## 性能说明
+
+- 覆盖层 shader 的调色板 Oklab 转换在 CPU 端预计算并随每块玻璃缓存，shader 内只做混合与一次 sRGB 编码
+- 每块玻璃用 `SeaGlassDrawCache` 复用 Path / 角半径 / Oklab 数组，不在 draw 回调里每帧分配
+- 示例背景保持静止，避免 backdrop 图层每帧重录带动所有玻璃重绘；小控件使用更小的模糊半径，嵌套迷你卡关闭模糊（遵循 Tideglass「每屏 live blur 预算有限、不要处处模糊」规则）
+- 拖动 Playground 滑杆时状态只留在本页，避免整页重组
+
 ## 开发与测试
 
 要求 JDK 21（Backdrop 2.0.2 为 Java 21 字节码）与 Android SDK 37.2。

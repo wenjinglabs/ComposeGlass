@@ -173,7 +173,12 @@ fun HomePage(
                                 .weight(1f)
                                 .seaGlass(
                                     backdrop = backdrop,
-                                    style = style.copy(cornerRadius = 16.dp, shadowRadius = 8.dp, shadowAlpha = 0.08f),
+                                    style = style.copy(
+                                        cornerRadius = 16.dp,
+                                        frostRadius = 0.dp,
+                                        shadowRadius = 8.dp,
+                                        shadowAlpha = 0.08f,
+                                    ),
                                     palette = p,
                                     shape = RoundedCornerShape(16.dp),
                                     forceFallback = forceFallback,

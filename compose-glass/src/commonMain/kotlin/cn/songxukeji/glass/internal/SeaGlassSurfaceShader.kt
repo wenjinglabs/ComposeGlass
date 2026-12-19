@@ -2,6 +2,7 @@ package cn.songxukeji.glass.internal
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.ShaderBrush
@@ -9,6 +10,8 @@ import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
 import com.kyant.backdrop.RuntimeShader
@@ -18,12 +21,15 @@ import com.kyant.backdrop.isRuntimeShaderSupported
 /**
  * 海盐玻璃覆盖层：一个 shader 内完成体积染色（Oklab 混合）、沙蚀颗粒、粉笔感边缘亮光、
  * 底部透射光与受光方向。写法取 AGSL / SkSL 公共子集，Android 13+ 与桌面 Skiko 共用同一份源码。
+ *
+ * 调色板的 sRGB -> Oklab 与 Oklab -> linear 在 CPU 端预计算并由 [SeaGlassDrawCache] 缓存，
+ * shader 内只做 Oklab 线性混合与一次 linear -> sRGB 输出，避免逐像素多次 pow。
  */
 internal const val SeaGlassSurfaceShaderString: String = """
 uniform float2 size;
 uniform float4 cornerRadii;
-uniform float4 tintColor;
-uniform float4 tintDeepColor;
+uniform float3 tintLab;
+uniform float3 tintDeepLab;
 uniform float4 rimColor;
 uniform float tintDensity;
 uniform float coarseness;
@@ -51,34 +57,10 @@ float sdRoundedRect(float2 coord, float2 halfSize, float radius) {
     return outside + inside;
 }
 
-float srgbToLinear(float c) {
-    if (c <= 0.04045) return c / 12.92;
-    return pow((c + 0.055) / 1.055, 2.4);
-}
-
 float linearToSrgb(float c) {
     float v = max(c, 0.0);
     if (v <= 0.0031308) return v * 12.92;
     return 1.055 * pow(v, 1.0 / 2.4) - 0.055;
-}
-
-float cbrtSigned(float x) {
-    if (x < 0.0) return -pow(-x, 1.0 / 3.0);
-    return pow(x, 1.0 / 3.0);
-}
-
-float3 linearToOklab(float3 c) {
-    float l = 0.4122214708 * c.r + 0.5363325363 * c.g + 0.0514459929 * c.b;
-    float m = 0.2119034982 * c.r + 0.6806995451 * c.g + 0.1073969566 * c.b;
-    float s = 0.0883024619 * c.r + 0.2817188376 * c.g + 0.6299787005 * c.b;
-    float l_ = cbrtSigned(l);
-    float m_ = cbrtSigned(m);
-    float s_ = cbrtSigned(s);
-    return float3(
-        0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
-        1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
-        0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
-    );
 }
 
 float3 oklabToLinear(float3 lab) {
@@ -95,11 +77,9 @@ float3 oklabToLinear(float3 lab) {
     );
 }
 
-float3 oklabMix(float3 a, float3 b, float t) {
-    float3 linearA = float3(srgbToLinear(a.r), srgbToLinear(a.g), srgbToLinear(a.b));
-    float3 linearB = float3(srgbToLinear(b.r), srgbToLinear(b.g), srgbToLinear(b.b));
-    float3 mixed = oklabToLinear(mix(linearToOklab(linearA), linearToOklab(linearB), clamp(t, 0.0, 1.0)));
-    return clamp(float3(linearToSrgb(mixed.r), linearToSrgb(mixed.g), linearToSrgb(mixed.b)), 0.0, 1.0);
+float3 oklabToSrgb(float3 lab) {
+    float3 linear = oklabToLinear(lab);
+    return clamp(float3(linearToSrgb(linear.r), linearToSrgb(linear.g), linearToSrgb(linear.b)), 0.0, 1.0);
 }
 
 float hash21(float2 p) {
@@ -137,7 +117,7 @@ half4 main(float2 coord) {
 
     float coverage = 1.0 - clamp(exp(-2.2 * density * thicknessProfile), 0.0, 1.0);
     float deepMix = clamp(density * thicknessProfile * 1.35, 0.0, 1.0);
-    float3 rgb = oklabMix(tintColor.rgb, tintDeepColor.rgb, deepMix);
+    float3 rgb = oklabToSrgb(mix(tintLab, tintDeepLab, deepMix));
 
     float grain = grainAt(coord) - 0.5;
     rgb = rgb + float3(1.0) * (grain * 0.16 * coarse * (0.5 + 0.5 * edge));
@@ -170,31 +150,72 @@ internal fun rememberSeaGlassSurfaceShader(): RuntimeShader? {
     }
 }
 
+/**
+ * 每块玻璃持有一个缓存：避免 draw 回调里每帧分配 Path / FloatArray，
+ * 同时缓存调色板的 Oklab 转换结果。
+ */
+internal class SeaGlassDrawCache {
+    val cornerRadii = FloatArray(4)
+    val tintLab = FloatArray(3)
+    val tintDeepLab = FloatArray(3)
+
+    private val path = Path()
+    private var cachedShape: Shape? = null
+    private var cachedSize: Size = Size.Unspecified
+    private var cachedDirection: LayoutDirection? = null
+    private var cachedDensity = -1f
+    private var cachedPalette: GlassPalette? = null
+
+    fun pathFor(
+        shape: Shape,
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Path {
+        if (cachedShape != shape ||
+            cachedSize != size ||
+            cachedDirection != layoutDirection ||
+            cachedDensity != density.density
+        ) {
+            fillCornerRadii(shape, size, layoutDirection, density, cornerRadii)
+            path.reset()
+            path.addOutline(shape.createOutline(size, layoutDirection, density))
+            cachedShape = shape
+            cachedSize = size
+            cachedDirection = layoutDirection
+            cachedDensity = density.density
+        }
+        return path
+    }
+
+    fun updatePalette(palette: GlassPalette) {
+        if (cachedPalette == palette) return
+        cachedPalette = palette
+        val tint = OklabMath.rgbToOklab(palette.tint)
+        tintLab[0] = tint.l
+        tintLab[1] = tint.a
+        tintLab[2] = tint.b
+        val deep = OklabMath.rgbToOklab(palette.tintDeep)
+        tintDeepLab[0] = deep.l
+        tintDeepLab[1] = deep.a
+        tintDeepLab[2] = deep.b
+    }
+}
+
 internal fun DrawScope.drawSeaGlassSurface(
     shader: RuntimeShader,
     style: GlassStyle,
     palette: GlassPalette,
     shape: Shape,
+    cache: SeaGlassDrawCache,
 ) {
+    cache.updatePalette(palette)
+    val path = cache.pathFor(shape, size, layoutDirection, this)
+
     shader.setFloatUniform("size", size.width, size.height)
-    shader.setFloatUniform(
-        "cornerRadii",
-        cornerRadiiFor(shape, size, layoutDirection, this),
-    )
-    shader.setFloatUniform(
-        "tintColor",
-        palette.tint.red,
-        palette.tint.green,
-        palette.tint.blue,
-        1f,
-    )
-    shader.setFloatUniform(
-        "tintDeepColor",
-        palette.tintDeep.red,
-        palette.tintDeep.green,
-        palette.tintDeep.blue,
-        1f,
-    )
+    shader.setFloatUniform("cornerRadii", cache.cornerRadii)
+    shader.setFloatUniform("tintLab", cache.tintLab[0], cache.tintLab[1], cache.tintLab[2])
+    shader.setFloatUniform("tintDeepLab", cache.tintDeepLab[0], cache.tintDeepLab[1], cache.tintDeepLab[2])
     shader.setFloatUniform(
         "rimColor",
         palette.rim.red,
@@ -211,7 +232,6 @@ internal fun DrawScope.drawSeaGlassSurface(
     shader.setFloatUniform("lightDegrees", style.lightDegrees)
     shader.setFloatUniform("tumbled", if (shape is TumbledShape) 1f else 0f)
 
-    val path = Path().also { it.addOutline(shape.createOutline(size, layoutDirection, this)) }
     clipPath(path) {
         drawRect(brush = ShaderBrush(shader.asComposeShader()))
     }

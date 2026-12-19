@@ -207,7 +207,7 @@ fun TideCircleButton(
     deep: Boolean = false,
 ) {
     val style = tideDeepStyle(cornerRadius = size / 2, shadowRadius = 8.dp, shadowAlpha = 0.14f)
-        .copy(frostRadius = 14.dp, tintDensity = 0.88f)
+        .copy(frostRadius = 8.dp, tintDensity = 0.88f)
     val palette = if (deep) brand.deepPalette else brand.cardPalette
     val iconColor = if (deep) Color.White else brand.ink
     val shape = CircleShape
@@ -433,7 +433,7 @@ fun TideDockContainer(
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {
     val style = tideCardStyle(cornerRadius = 30.dp, tintDensity = 0.24f, shadowRadius = 18.dp, shadowAlpha = 0.16f)
-        .copy(frostRadius = 24.dp)
+        .copy(frostRadius = 12.dp)
     Row(
         modifier = modifier
             .seaGlass(backdrop = backdrop, style = style, palette = brand.cardPalette, shape = RoundedCornerShape(30.dp))

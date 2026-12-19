@@ -27,6 +27,19 @@ internal fun cornerRadiiFor(
     layoutDirection: LayoutDirection,
     density: Density,
 ): FloatArray {
+    val radii = FloatArray(4)
+    fillCornerRadii(shape, size, layoutDirection, density, radii)
+    return radii
+}
+
+/** 与 [cornerRadiiFor] 相同，但把结果写入已有的 [out] 数组以避免每帧分配。 */
+internal fun fillCornerRadii(
+    shape: Shape,
+    size: Size,
+    layoutDirection: LayoutDirection,
+    density: Density,
+    out: FloatArray,
+): FloatArray {
     val maxRadius = size.minDimension / 2f
     val radii = when (shape) {
         is RoundedRectangularShape -> {
@@ -51,10 +64,10 @@ internal fun cornerRadiiFor(
             )
         }
 
-        else -> FloatArray(4) { maxRadius }
+        else -> floatArrayOf(maxRadius, maxRadius, maxRadius, maxRadius)
     }
-    for (i in radii.indices) {
-        radii[i] = radii[i].coerceAtLeast(0f).fastCoerceAtMost(maxRadius)
+    for (i in 0..3) {
+        out[i] = radii[i].coerceAtLeast(0f).fastCoerceAtMost(maxRadius)
     }
-    return radii
+    return out
 }
