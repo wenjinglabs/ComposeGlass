@@ -3,6 +3,7 @@ package cn.songxukeji.glass.sample.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +36,7 @@ import cn.songxukeji.glass.GlassBackdrop
 import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
 import cn.songxukeji.glass.GlassTheme
+import cn.songxukeji.glass.glassPress
 import cn.songxukeji.glass.seaGlass
 
 data class PaletteEntry(val name: String, val hexNote: String, val palette: GlassPalette)
@@ -195,7 +198,15 @@ fun GlassBox(
     contentAlignment: Alignment = Alignment.TopStart,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val clickable = if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier
+    val interaction = remember { MutableInteractionSource() }
+    val clickable = if (onClick != null) {
+        Modifier
+            .glassPress(interaction)
+            .clip(shape)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+    } else {
+        Modifier
+    }
     Box(
         modifier = modifier
             .then(clickable)
@@ -218,7 +229,15 @@ fun GlassPanel(
     padding: PaddingValues = PaddingValues(18.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val clickable = if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier
+    val interaction = remember { MutableInteractionSource() }
+    val clickable = if (onClick != null) {
+        Modifier
+            .glassPress(interaction, pressedScale = 0.97f)
+            .clip(shape)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+    } else {
+        Modifier
+    }
     Column(
         modifier = modifier
             .then(clickable)

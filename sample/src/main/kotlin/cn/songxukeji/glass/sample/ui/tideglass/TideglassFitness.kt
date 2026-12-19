@@ -23,6 +23,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +50,13 @@ fun TideglassFitness(backdrop: GlassBackdrop, onBack: () -> Unit) {
     val brand = TideglassBrand.Kelly
     val ink = brand.ink
     val cardStyle = tideCardStyle(cornerRadius = 28.dp)
+    var range by remember { mutableIntStateOf(0) }
+    val kmValues = listOf("15.3", "61.8", "214")
+    val goalTexts = listOf(
+        "9.7 km to your 25 km goal",
+        "38.2 km to your 100 km goal",
+        "On pace for 1,040 km",
+    )
 
     Box(Modifier.fillMaxSize()) {
         TideglassBackground(
@@ -102,7 +113,7 @@ fun TideglassFitness(backdrop: GlassBackdrop, onBack: () -> Unit) {
                         Spacer(Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(
-                                "15.3",
+                                kmValues[range],
                                 color = ink,
                                 fontSize = 44.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -119,8 +130,8 @@ fun TideglassFitness(backdrop: GlassBackdrop, onBack: () -> Unit) {
                     }
                     TideSegmented(
                         options = listOf("Week", "Month", "Year"),
-                        selectedIndex = 0,
-                        onSelect = {},
+                        selectedIndex = range,
+                        onSelect = { range = it },
                         backdrop = backdrop,
                         brand = brand,
                         modifier = Modifier.width(168.dp),
@@ -169,7 +180,7 @@ fun TideglassFitness(backdrop: GlassBackdrop, onBack: () -> Unit) {
 
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("9.7 km to your 25 km goal", color = brand.inkSoft, fontSize = 13.sp)
+                    Text(goalTexts[range], color = brand.inkSoft, fontSize = 13.sp)
                     Text("3 runs", color = brand.inkSoft, fontSize = 13.sp)
                 }
             }

@@ -53,6 +53,7 @@ kotlin {
             api(libs.compose.ui)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
+            implementation(libs.compose.animation)
             implementation(libs.compose.ui.graphics)
             implementation(libs.kyant.shapes)
         }

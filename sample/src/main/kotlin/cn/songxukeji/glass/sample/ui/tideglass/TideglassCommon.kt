@@ -1,8 +1,10 @@
 package cn.songxukeji.glass.sample.ui.tideglass
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -17,6 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,8 +41,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import cn.songxukeji.glass.GlassBackdrop
+import cn.songxukeji.glass.GlassMotion
 import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
+import cn.songxukeji.glass.glassPress
 import cn.songxukeji.glass.seaGlass
 
 /** Tideglass 背景：ground 基色 + 四个柔和色池 + 对应场景的浅色纹理。 */
@@ -205,8 +211,18 @@ fun TideCircleButton(
     val palette = if (deep) brand.deepPalette else brand.cardPalette
     val iconColor = if (deep) Color.White else brand.ink
     val shape = CircleShape
+    val interaction = remember { MutableInteractionSource() }
     val base = modifier.size(size)
-        .then(if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier)
+        .then(
+            if (onClick != null) {
+                Modifier
+                    .glassPress(interaction, pressedScale = 0.92f)
+                    .clip(shape)
+                    .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            } else {
+                Modifier
+            }
+        )
         .seaGlass(
             backdrop = backdrop,
             style = if (deep) style else tideCardStyle(cornerRadius = size / 2, tintDensity = 0.16f, shadowRadius = 8.dp, shadowAlpha = 0.12f),
@@ -257,9 +273,19 @@ fun TideCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
     Column(
         modifier = modifier
-            .then(if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier)
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .glassPress(interaction, pressedScale = 0.97f)
+                        .clip(shape)
+                        .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                } else {
+                    Modifier
+                }
+            )
             .seaGlass(backdrop = backdrop, style = style, palette = palette, shape = shape)
             .padding(padding),
         content = content,
@@ -279,9 +305,19 @@ fun TideGlassBox(
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
-            .then(if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier)
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .glassPress(interaction, pressedScale = 0.95f)
+                        .clip(shape)
+                        .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                } else {
+                    Modifier
+                }
+            )
             .seaGlass(backdrop = backdrop, style = style, palette = palette, shape = shape),
         contentAlignment = contentAlignment,
         content = content,
@@ -315,9 +351,11 @@ fun TideSegmented(
     ) {
         options.forEachIndexed { index, option ->
             val selected = index == selectedIndex
+            val interaction = remember { MutableInteractionSource() }
             Box(
                 modifier = Modifier
                     .weight(1f)
+                    .glassPress(interaction, pressedScale = 0.95f)
                     .then(
                         if (selected) {
                             Modifier.seaGlass(
@@ -331,7 +369,7 @@ fun TideSegmented(
                         }
                     )
                     .clip(RoundedCornerShape((height - 8.dp) / 2))
-                    .clickable { onSelect(index) }
+                    .clickable(interactionSource = interaction, indication = null) { onSelect(index) }
                     .padding(vertical = 8.dp, horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -363,9 +401,19 @@ fun TideChip(
 ) {
     val style = tideCardStyle(cornerRadius = 18.dp, tintDensity = tintDensity, shadowRadius = 8.dp, shadowAlpha = 0.10f)
         .copy(frostRadius = 14.dp)
+    val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
-            .then(if (onClick != null) Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onClick) else Modifier)
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .glassPress(interaction, pressedScale = 0.95f)
+                        .clip(RoundedCornerShape(50))
+                        .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                } else {
+                    Modifier
+                }
+            )
             .seaGlass(backdrop = backdrop, style = style, palette = palette, shape = RoundedCornerShape(50))
             .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -405,11 +453,18 @@ fun TideDockTab(
     badge: String? = null,
     onClick: () -> Unit = {},
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val backgroundColor by animateColorAsState(
+        targetValue = if (selected) brand.tint.copy(alpha = 0.40f) else Color.Transparent,
+        animationSpec = GlassMotion.expressiveDefaultEffects(),
+        label = "dockTabBackground",
+    )
     Column(
         modifier = modifier
+            .glassPress(interaction, pressedScale = 0.93f)
             .clip(RoundedCornerShape(22.dp))
-            .clickable(onClick = onClick)
-            .background(if (selected) brand.tint.copy(alpha = 0.40f) else Color.Transparent)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .background(backgroundColor)
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp),

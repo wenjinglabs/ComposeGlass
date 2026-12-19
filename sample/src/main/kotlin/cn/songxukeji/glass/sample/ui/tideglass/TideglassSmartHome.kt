@@ -1,6 +1,8 @@
 package cn.songxukeji.glass.sample.ui.tideglass
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +24,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.songxukeji.glass.GlassBackdrop
 import cn.songxukeji.glass.glassBackdrop
+import cn.songxukeji.glass.glassPress
 import cn.songxukeji.glass.seaGlass
 
 @Composable
@@ -40,6 +48,13 @@ fun TideglassSmartHome(backdrop: GlassBackdrop, onBack: () -> Unit) {
     val brand = TideglassBrand.Amber
     val ink = brand.ink
     val cardStyle = tideCardStyle(cornerRadius = 28.dp)
+
+    var room by remember { mutableIntStateOf(0) }
+    var mode by remember { mutableIntStateOf(0) }
+    var ceilingOn by remember { mutableStateOf(true) }
+    var floorLampOn by remember { mutableStateOf(false) }
+    var blindsOpen by remember { mutableStateOf(false) }
+    var speakerPlaying by remember { mutableStateOf(true) }
 
     Box(Modifier.fillMaxSize()) {
         TideglassBackground(
@@ -89,8 +104,8 @@ fun TideglassSmartHome(backdrop: GlassBackdrop, onBack: () -> Unit) {
 
             TideSegmented(
                 options = listOf("Living room", "Kitchen", "Bedroom"),
-                selectedIndex = 0,
-                onSelect = {},
+                selectedIndex = room,
+                onSelect = { room = it },
                 backdrop = backdrop,
                 brand = brand,
                 modifier = Modifier.fillMaxWidth(),
@@ -119,10 +134,16 @@ fun TideglassSmartHome(backdrop: GlassBackdrop, onBack: () -> Unit) {
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TideChip("Auto", backdrop, brand, selected = true, tintDensity = 0.44f)
-                    TideChip("Heat", backdrop, brand)
-                    TideChip("Cool", backdrop, brand)
-                    TideChip("Off", backdrop, brand)
+                    listOf("Auto", "Heat", "Cool", "Off").forEachIndexed { index, label ->
+                        TideChip(
+                            text = label,
+                            backdrop = backdrop,
+                            brand = brand,
+                            selected = mode == index,
+                            tintDensity = if (mode == index) 0.44f else 0.12f,
+                            onClick = { mode = index },
+                        )
+                    }
                 }
             }
 
@@ -183,12 +204,48 @@ fun TideglassSmartHome(backdrop: GlassBackdrop, onBack: () -> Unit) {
 
             // Device tiles
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DeviceTile("Ceiling", "On · 70%", TideGlyph.Bulb, active = true, backdrop = backdrop, brand = brand, modifier = Modifier.weight(1f))
-                DeviceTile("Floor lamp", "Off", TideGlyph.Lamp, active = false, backdrop = backdrop, brand = brand, modifier = Modifier.weight(1f))
+                DeviceTile(
+                    "Ceiling",
+                    if (ceilingOn) "On · 70%" else "Off",
+                    TideGlyph.Bulb,
+                    active = ceilingOn,
+                    backdrop = backdrop,
+                    brand = brand,
+                    modifier = Modifier.weight(1f),
+                    onClick = { ceilingOn = !ceilingOn },
+                )
+                DeviceTile(
+                    "Floor lamp",
+                    if (floorLampOn) "On" else "Off",
+                    TideGlyph.Lamp,
+                    active = floorLampOn,
+                    backdrop = backdrop,
+                    brand = brand,
+                    modifier = Modifier.weight(1f),
+                    onClick = { floorLampOn = !floorLampOn },
+                )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DeviceTile("Blinds", "Closed", TideGlyph.Blinds, active = false, backdrop = backdrop, brand = brand, modifier = Modifier.weight(1f))
-                DeviceTile("Speaker", "Playing", TideGlyph.Speaker, active = true, backdrop = backdrop, brand = brand, modifier = Modifier.weight(1f))
+                DeviceTile(
+                    "Blinds",
+                    if (blindsOpen) "Open" else "Closed",
+                    TideGlyph.Blinds,
+                    active = blindsOpen,
+                    backdrop = backdrop,
+                    brand = brand,
+                    modifier = Modifier.weight(1f),
+                    onClick = { blindsOpen = !blindsOpen },
+                )
+                DeviceTile(
+                    "Speaker",
+                    if (speakerPlaying) "Playing" else "Paused",
+                    TideGlyph.Speaker,
+                    active = speakerPlaying,
+                    backdrop = backdrop,
+                    brand = brand,
+                    modifier = Modifier.weight(1f),
+                    onClick = { speakerPlaying = !speakerPlaying },
+                )
             }
         }
 
@@ -219,7 +276,9 @@ private fun DeviceTile(
     backdrop: GlassBackdrop,
     brand: TideglassBrand,
     modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
 ) {
+    val interaction = remember { MutableInteractionSource() }
     val style = if (active) {
         tideDeepStyle(cornerRadius = 30.dp, shadowRadius = 12.dp, shadowAlpha = 0.18f)
             .copy(frostRadius = 18.dp)
@@ -231,7 +290,9 @@ private fun DeviceTile(
     Row(
         modifier = modifier
             .height(74.dp)
+            .glassPress(interaction, pressedScale = 0.95f)
             .seaGlass(backdrop = backdrop, style = style, palette = palette, shape = RoundedCornerShape(30.dp))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

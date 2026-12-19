@@ -19,7 +19,8 @@ Tumbled 预设（seeded 磨圆轮廓，`tumble = 0.055`）：
 - **磨圆轮廓**：`tumble`（0..0.065）+ `seed` 生成可复现的不规则磨圆轮廓（移植自 mttmcknn/sea-glass 的 seeded 轮廓 + 周期 B 样条）；`tumble > 0` 时自动跳过只能作用于规整圆角矩形的折射。
 - **自动退化**：无 RuntimeShader 时退化为 Compose 渐变染色 + 描边亮边；非圆角矩形 Shape 自动跳过折射。
 - **8 套调色板** + `GlassTheme` 默认样式；4 个通用预设（Thin/Regular/Thick/Clear）+ 3 个参照预设（Reference/Tumbled/Quiet）。
-- **Gallery 示例**：`sample` 模块是对标 M3 Expressive gallery 的 Android 演示应用。
+- **M3E 动效**：`GlassMotion` 提供与 `androidx.compose.material3` 1.5.0 `MotionScheme` 一致的弹簧 token；`Modifier.glassPress(interactionSource, pressedScale)` 给按钮/卡片/胶囊提供按下缩放回弹（expressive fast spatial 0.6/800）；sample 用 `MaterialExpressiveTheme(motionScheme = MotionScheme.expressive())` 包裹，页面切换与选中态使用空间/效果弹簧。
+- **Gallery 示例**：`sample` 模块是对标 M3 Expressive gallery 的 Android 演示应用，并内置 Tideglass 素材图复刻界面。
 
 ## 与其它库的定位对比
 
@@ -93,6 +94,25 @@ GlassTheme(palette = GlassPalette.CobaltTide, style = GlassStyle.Regular) {
 ```
 
 `Modifier.seaGlass` 参数：`backdrop`（必填）、`style = GlassTheme.style`、`palette = GlassTheme.palette`、`shape = RoundedCornerShape(style.cornerRadius)`、`forceFallback = false`。
+
+### 动效（M3 Expressive MotionScheme）
+
+```kotlin
+val interaction = remember { MutableInteractionSource() }
+Box(
+    Modifier
+        .glassPress(interaction, pressedScale = 0.95f) // 按下缩放，松手回弹
+        .clip(shape)
+        .clickable(interactionSource = interaction, indication = null, onClick = { ... })
+        .seaGlass(backdrop = backdrop, shape = shape)
+)
+```
+
+- `GlassMotion.expressiveFastSpatial<T>()` / `expressiveDefaultSpatial<T>()` / `expressiveSlowSpatial<T>()`
+- `GlassMotion.standardFastSpatial<T>()` / `standardDefaultSpatial<T>()` / `standardSlowSpatial<T>()`
+- `GlassMotion.expressiveFastEffects<T>()` / `expressiveDefaultEffects<T>()` / `expressiveSlowEffects<T>()`
+- 数值与 `MotionScheme.expressive()` / `standard()` 一致：空间 0.6/800、0.8/380、0.8/200（expressive）与 0.9/1400、0.9/700、0.9/300（standard）；效果 1.0/3800、1.0/1600、1.0/800
+- `Modifier.glassPress(interactionSource, enabled, pressedScale, animationSpec = GlassMotion.ExpressiveFastSpatial)`
 
 ## API
 

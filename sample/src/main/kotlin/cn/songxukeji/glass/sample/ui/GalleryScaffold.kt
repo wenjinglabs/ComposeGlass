@@ -1,8 +1,17 @@
 package cn.songxukeji.glass.sample.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,14 +31,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.songxukeji.glass.GlassBackdrop
+import cn.songxukeji.glass.GlassMotion
 import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
 import cn.songxukeji.glass.GlassTheme
 import cn.songxukeji.glass.glassBackdrop
+import cn.songxukeji.glass.glassPress
 import cn.songxukeji.glass.rememberGlassBackdrop
 import cn.songxukeji.glass.sample.ui.pages.HomePage
 import cn.songxukeji.glass.sample.ui.pages.PalettePage
@@ -71,36 +83,51 @@ fun GalleryApp() {
                     .glassBackdrop(backdrop),
             )
 
-            when (page) {
-                GalleryPage.Home -> HomePage(
-                    backdrop = backdrop,
-                    forceFallback = false,
-                    onOpenPalettes = { page = GalleryPage.Palettes },
-                    onOpenPlayground = { page = GalleryPage.Playground },
-                    onOpenTideglass = { tideglassScene = it },
-                )
+            AnimatedContent(
+                targetState = page,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    (
+                        fadeIn(animationSpec = GlassMotion.expressiveDefaultEffects()) +
+                            slideInHorizontally(animationSpec = GlassMotion.expressiveDefaultSpatial()) { it / 10 }
+                        ) togetherWith (
+                        fadeOut(animationSpec = GlassMotion.expressiveFastEffects()) +
+                            slideOutHorizontally(animationSpec = GlassMotion.expressiveFastSpatial()) { -it / 12 }
+                        )
+                },
+                label = "galleryPage",
+            ) { targetPage ->
+                when (targetPage) {
+                    GalleryPage.Home -> HomePage(
+                        backdrop = backdrop,
+                        forceFallback = false,
+                        onOpenPalettes = { page = GalleryPage.Palettes },
+                        onOpenPlayground = { page = GalleryPage.Playground },
+                        onOpenTideglass = { tideglassScene = it },
+                    )
 
-                GalleryPage.Palettes -> PalettePage(
-                    backdrop = backdrop,
-                    forceFallback = false,
-                    selectedIndex = paletteIndex,
-                    onSelect = { paletteIndex = it },
-                )
+                    GalleryPage.Palettes -> PalettePage(
+                        backdrop = backdrop,
+                        forceFallback = false,
+                        selectedIndex = paletteIndex,
+                        onSelect = { paletteIndex = it },
+                    )
 
-                GalleryPage.Playground -> PlaygroundPage(
-                    backdrop = backdrop,
-                    palette = palette,
-                    style = style,
-                    forceFallback = forceFallback,
-                    onStyleChange = { style = it },
-                    onPaletteSelected = { paletteIndex = it },
-                    onFallbackChange = { forceFallback = it },
-                )
+                    GalleryPage.Playground -> PlaygroundPage(
+                        backdrop = backdrop,
+                        palette = palette,
+                        style = style,
+                        forceFallback = forceFallback,
+                        onStyleChange = { style = it },
+                        onPaletteSelected = { paletteIndex = it },
+                        onFallbackChange = { forceFallback = it },
+                    )
 
-                GalleryPage.Usage -> UsagePage(
-                    backdrop = backdrop,
-                    forceFallback = false,
-                )
+                    GalleryPage.Usage -> UsagePage(
+                        backdrop = backdrop,
+                        forceFallback = false,
+                    )
+                }
             }
 
             GalleryBottomBar(
@@ -149,12 +176,28 @@ private fun GalleryBottomBar(
         GalleryPage.entries.forEach { candidate ->
             val selected = candidate == current
             val ink = palette.ink
+            val interaction = remember(candidate) { MutableInteractionSource() }
+            val backgroundColor by animateColorAsState(
+                targetValue = if (selected) ink.copy(alpha = 0.14f) else Color.Transparent,
+                animationSpec = GlassMotion.expressiveDefaultEffects(),
+                label = "tabBackground",
+            )
+            val selectedScale by animateFloatAsState(
+                targetValue = if (selected) 1f else 0.92f,
+                animationSpec = GlassMotion.ExpressiveDefaultSpatial,
+                label = "tabScale",
+            )
             Column(
                 modifier = Modifier
                     .weight(1f)
+                    .glassPress(interaction, pressedScale = 0.93f)
+                    .graphicsLayer {
+                        scaleX = selectedScale
+                        scaleY = selectedScale
+                    }
                     .clip(RoundedCornerShape(22.dp))
-                    .background(if (selected) ink.copy(alpha = 0.14f) else Color.Transparent)
-                    .clickable { onSelect(candidate) }
+                    .background(backgroundColor)
+                    .clickable(interactionSource = interaction, indication = null) { onSelect(candidate) }
                     .padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
