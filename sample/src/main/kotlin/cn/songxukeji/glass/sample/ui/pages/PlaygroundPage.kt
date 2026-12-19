@@ -1,0 +1,281 @@
+package cn.songxukeji.glass.sample.ui.pages
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import cn.songxukeji.glass.GlassBackdrop
+import cn.songxukeji.glass.GlassPalette
+import cn.songxukeji.glass.GlassStyle
+import cn.songxukeji.glass.sample.ui.GlassPanel
+import cn.songxukeji.glass.sample.ui.GlassPill
+import cn.songxukeji.glass.sample.ui.PageHeader
+import cn.songxukeji.glass.sample.ui.PaletteEntries
+import cn.songxukeji.glass.sample.ui.PresetEntries
+import cn.songxukeji.glass.seaGlass
+import java.util.Locale
+
+@Composable
+fun PlaygroundPage(
+    backdrop: GlassBackdrop,
+    palette: GlassPalette,
+    style: GlassStyle,
+    forceFallback: Boolean,
+    onStyleChange: (GlassStyle) -> Unit,
+    onPaletteSelected: (Int) -> Unit,
+    onFallbackChange: (Boolean) -> Unit,
+) {
+    val ink = palette.ink
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp)
+            .padding(top = 8.dp, bottom = 132.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        PageHeader(
+            backdrop = backdrop,
+            title = "Playground",
+            subtitle = "实时调参 · 预设 / 调色板 / 光学参数",
+            forceFallback = forceFallback,
+        )
+
+        // Live preview
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .seaGlass(
+                    backdrop = backdrop,
+                    style = style.copy(
+                        cornerRadius = 30.dp,
+                        shadowRadius = maxOf(style.shadowRadius, 18.dp),
+                    ),
+                    palette = palette,
+                    shape = RoundedCornerShape(30.dp),
+                    forceFallback = forceFallback,
+                )
+                .padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("Live Preview", color = ink, fontSize = 24.sp, fontWeight = FontWeight.Black)
+            Text(
+                String.format(
+                    Locale.US,
+                    "frost %.0fdp · refraction %.0f/%.0fdp",
+                    style.frostRadius.value,
+                    style.refractionHeight.value,
+                    style.refractionAmount.value,
+                ),
+                color = ink.copy(alpha = 0.76f),
+                fontSize = 12.sp,
+            )
+            Text(
+                String.format(
+                    Locale.US,
+                    "tint %.2f · coarseness %.2f · rim %.2f · sat %.2f",
+                    style.tintDensity,
+                    style.coarseness,
+                    style.rimGlow,
+                    style.saturation,
+                ),
+                color = ink.copy(alpha = 0.76f),
+                fontSize = 12.sp,
+            )
+            Text(
+                if (forceFallback) "当前：退化外观（渐变 + 描边）" else "当前：完整管线（Backdrop + 海盐 shader）",
+                color = ink.copy(alpha = 0.64f),
+                fontSize = 11.sp,
+            )
+        }
+
+        // Presets + palettes
+        GlassPanel(
+            backdrop = backdrop,
+            modifier = Modifier.fillMaxWidth(),
+            style = style.copy(cornerRadius = 26.dp),
+            palette = palette,
+            shape = RoundedCornerShape(26.dp),
+            forceFallback = forceFallback,
+        ) {
+            Text("预设 Preset", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PresetEntries.forEach { entry ->
+                    GlassPill(
+                        backdrop = backdrop,
+                        text = entry.name,
+                        palette = palette,
+                        style = GlassStyle.Regular,
+                        forceFallback = forceFallback,
+                        selected = entry.style == style,
+                        onClick = { onStyleChange(entry.style) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Text("调色板 Palette", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PaletteEntries.forEachIndexed { index, entry ->
+                    val p = entry.palette
+                    val selected = p == palette
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(Brush.linearGradient(listOf(p.tint, p.tintDeep)))
+                            .border(
+                                width = if (selected) 3.dp else 1.dp,
+                                color = if (selected) ink else Color.White.copy(alpha = 0.6f),
+                                shape = CircleShape,
+                            )
+                            .clickable { onPaletteSelected(index) },
+                    )
+                }
+            }
+        }
+
+        // Sliders and toggles
+        GlassPanel(
+            backdrop = backdrop,
+            modifier = Modifier.fillMaxWidth(),
+            style = style.copy(cornerRadius = 26.dp),
+            palette = palette,
+            shape = RoundedCornerShape(26.dp),
+            forceFallback = forceFallback,
+        ) {
+            Text("光学参数 Optics", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            ParamSlider("frostRadius", style.frostRadius.value, 0f..40f, "%.0f dp") {
+                onStyleChange(style.copy(frostRadius = it.dp))
+            }
+            ParamSlider("refractionHeight", style.refractionHeight.value, 0f..28f, "%.0f dp") {
+                onStyleChange(style.copy(refractionHeight = it.dp))
+            }
+            ParamSlider("refractionAmount", style.refractionAmount.value, 0f..40f, "%.0f dp") {
+                onStyleChange(style.copy(refractionAmount = it.dp))
+            }
+            ParamSlider("tintDensity", style.tintDensity, 0f..1f, "%.2f") {
+                onStyleChange(style.copy(tintDensity = it))
+            }
+            ParamSlider("coarseness", style.coarseness, 0f..1f, "%.2f") {
+                onStyleChange(style.copy(coarseness = it))
+            }
+            ParamSlider("rimGlow", style.rimGlow, 0f..1f, "%.2f") {
+                onStyleChange(style.copy(rimGlow = it))
+            }
+            ParamSlider("saturation", style.saturation, 0.5f..1.6f, "%.2f") {
+                onStyleChange(style.copy(saturation = it))
+            }
+            Spacer(Modifier.height(6.dp))
+            ToggleRow(
+                label = "chromaticAberration 色散",
+                checked = style.chromaticAberration,
+                palette = palette,
+                onCheckedChange = { onStyleChange(style.copy(chromaticAberration = it)) },
+            )
+            ToggleRow(
+                label = "模拟退化（无折射/颗粒）",
+                checked = forceFallback,
+                palette = palette,
+                onCheckedChange = onFallbackChange,
+            )
+            Spacer(Modifier.height(10.dp))
+            GlassPill(
+                backdrop = backdrop,
+                text = "重置为 Regular",
+                palette = palette,
+                forceFallback = forceFallback,
+                onClick = {
+                    onStyleChange(GlassStyle.Regular)
+                    onFallbackChange(false)
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ParamSlider(
+    label: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    format: String,
+    onValueChange: (Float) -> Unit,
+) {
+    val ink = cn.songxukeji.glass.GlassTheme.palette.ink
+    val palette = cn.songxukeji.glass.GlassTheme.palette
+    Column(Modifier.padding(top = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = ink, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text(String.format(Locale.US, format, value), color = ink.copy(alpha = 0.72f), fontSize = 11.sp)
+        }
+        Slider(
+            value = value.coerceIn(range.start, range.endInclusive),
+            onValueChange = onValueChange,
+            valueRange = range,
+            colors = SliderDefaults.colors(
+                thumbColor = ink,
+                activeTrackColor = palette.tintDeep,
+                inactiveTrackColor = ink.copy(alpha = 0.2f),
+            ),
+        )
+    }
+}
+
+@Composable
+private fun ToggleRow(
+    label: String,
+    checked: Boolean,
+    palette: GlassPalette,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = palette.ink, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = palette.tint,
+                checkedTrackColor = palette.ink,
+                uncheckedThumbColor = palette.rim,
+                uncheckedTrackColor = palette.ink.copy(alpha = 0.25f),
+                uncheckedBorderColor = palette.ink.copy(alpha = 0.4f),
+            ),
+        )
+    }
+}
