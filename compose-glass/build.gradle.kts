@@ -86,7 +86,7 @@ mavenPublishing {
         name.set("Compose Glass")
         description.set("Sea glass material for Compose Multiplatform, built on Backdrop")
         inceptionYear.set("2026")
-        url.set("https://github.com/songxukeji/ComposeGlass")
+        url.set("https://github.com/wenjinglabs/ComposeGlass")
         licenses {
             license {
                 name.set("The Apache License, Version 2.0")
@@ -94,10 +94,18 @@ mavenPublishing {
                 distribution.set("repo")
             }
         }
+        developers {
+            developer {
+                id.set("wenjinglabs")
+                name.set("wenjinglabs")
+                email.set("125177842+wenjinglabs@users.noreply.github.com")
+                url.set("https://github.com/wenjinglabs")
+            }
+        }
         scm {
-            url.set("https://github.com/songxukeji/ComposeGlass")
-            connection.set("scm:git:git://github.com/songxukeji/ComposeGlass.git")
-            developerConnection.set("scm:git:ssh://git@github.com/songxukeji/ComposeGlass.git")
+            url.set("https://github.com/wenjinglabs/ComposeGlass")
+            connection.set("scm:git:git://github.com/wenjinglabs/ComposeGlass.git")
+            developerConnection.set("scm:git:ssh://git@github.com/wenjinglabs/ComposeGlass.git")
         }
     }
 }

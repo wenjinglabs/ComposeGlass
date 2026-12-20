@@ -76,3 +76,27 @@ jobs:
           name: sample-debug-apk
           path: sample/build/outputs/apk/debug/sample-debug.apk
           retention-days: 14
+
+  ios-compile:
+    name: iOS compile (KMP)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6.0.1
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
+
+      - name: Compile iOS targets
+        run: ./gradlew :compose-glass:compileKotlinIosArm64 :compose-glass:compileKotlinIosSimulatorArm64 --console=plain

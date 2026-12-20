@@ -4,7 +4,7 @@
 
 ```properties
 GROUP=cn.songxukeji.glass
-VERSION_NAME=0.1.0
+VERSION_NAME=1.0.0
 ```
 
 产物包含：`compose-glass`（KMP 元数据）、`compose-glass-android`、`compose-glass-desktop`、`compose-glass-wasm-js`；在 macOS 上运行构建时还会包含 `compose-glass-iosarm64` 与 `compose-glass-iossimulatorarm64`（iOS 目标仅在 macOS 或 `-Pglass.ios=true` 时声明）。
@@ -33,7 +33,7 @@ VERSION_NAME=0.1.0
 
 ## 发布前检查清单
 
-1. `VERSION_NAME` 为目标版本（例如 `0.1.0`），声明命名空间 `cn.songxukeji.glass` 已在 Central Portal 验证。
+1. `VERSION_NAME` 为目标版本（当前 `1.0.0`），声明命名空间 `cn.songxukeji.glass` 已在 Central Portal 验证。
 2. `./gradlew :compose-glass:desktopTest :sample:assembleDebug` 通过。
 3. 本地 `publishToMavenLocal` 产物齐全（metadata/android/desktop/wasm-js + 签名）。
 4. 打 tag `vX.Y.Z` 并推送，然后手动 dispatch `Publish to Maven Central` 工作流。

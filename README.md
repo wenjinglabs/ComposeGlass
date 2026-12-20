@@ -1,5 +1,7 @@
 # Compose Glass — 海盐玻璃（Sea Glass）for Compose Multiplatform
 
+仓库：<https://github.com/wenjinglabs/ComposeGlass> · 规划坐标：`cn.songxukeji.glass:compose-glass:1.0.0`
+
 基于 [Kyant Backdrop](https://github.com/Kyant0/AndroidLiquidGlass) 的海盐玻璃 Compose Multiplatform 库：粉彩磨砂、seeded 磨圆轮廓、细沙蚀刻的哑光质感，并真实采样、模糊、折射玻璃背后的内容。
 
 配方字段与磨圆轮廓参照 [mttmcknn/sea-glass](https://github.com/mttmcknn/sea-glass)（Apache-2.0）已验证的海玻璃材质；使用规则参照 Apple HIG Liquid Glass 与 [Tideglass Standard](https://github.com/cocaina999/Tideglass-standard)（见 [docs/usage-guidelines.md](docs/usage-guidelines.md)）。
@@ -36,7 +38,7 @@ Tumbled 预设（seeded 磨圆轮廓，`tumble = 0.055`）：
 | 边缘折射 / 色散 | ✅（规整圆角矩形；`tumble>0` 跳过） | ❌ | ❌ | ✅ | Haze Glass / Cloudy lens |
 | 高层组件 | ✅ 41 类（46 个 `Glass*` composable，覆盖 Compose M3 Catalog 与 M3E 新增组件） | Button / Surface | 全套 M3 组件 | ❌ | 部分 |
 | KMP 平台 | Android / JVM / WasmJs（编译验证）；iOS 目标仅 macOS 构建启用 | Android / JVM / iOS | Android / JVM / iOS / Wasm | Android / JVM / iOS / macOS / JS / Wasm | Android / iOS / JVM / Wasm |
-| 发布 | Maven Central 配置 + 签名就绪，待首次发布（当前 `publishToMavenLocal`） | Maven Central 0.1.0 | Maven Central 0.2.0 / 0.3.0-alpha01 | Maven Central 2.0.2 | Maven Central |
+| 发布 | GitHub + Maven Central 配置/签名就绪，1.0.0 待命名空间确认后发布（当前 `publishToMavenLocal`） | Maven Central 0.1.0 | Maven Central 0.2.0 / 0.3.0-alpha01 | Maven Central 2.0.2 | Maven Central |
 | 许可 | Apache-2.0 | Apache-2.0 | Apache-2.0 | Apache-2.0 | Apache-2.0 |
 
 ## 安装
@@ -55,7 +57,7 @@ repositories {
 }
 
 dependencies {
-    implementation("cn.songxukeji.glass:compose-glass:0.1.0")
+    implementation("cn.songxukeji.glass:compose-glass:1.0.0")
 }
 ```
 

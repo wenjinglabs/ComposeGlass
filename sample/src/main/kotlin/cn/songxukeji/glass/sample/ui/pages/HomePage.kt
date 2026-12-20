@@ -122,7 +122,7 @@ fun HomePage(
                 lineHeight = 21.sp,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                GlassPill(backdrop, "v0.1.0", palette = palette, forceFallback = forceFallback)
+                GlassPill(backdrop, "v1.0.0", palette = palette, forceFallback = forceFallback)
                 GlassPill(
                     backdrop,
                     if (forceFallback) "退化预览" else "背景采样驱动",
