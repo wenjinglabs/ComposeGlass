@@ -71,7 +71,7 @@ MaterialExpressiveTheme(
 | 3 | BottomAppBars | `GlassBottomAppBar` | 底部玻璃操作栏（RowScope 插槽） |
 | 4 | BottomSheets | `GlassBottomSheet`, `GlassSideSheet` | 模态底部 / 侧边玻璃面板；Firm 弹簧入场、遮罩点击或返回关闭、面板吞掉点击 |
 | 5 | Buttons | `GlassButton` | Filled / Tonal / Elevated / Outlined / Text 5 变体 × Small / Medium / Large 3 档，支持前后图标 |
-| 6 | ButtonGroups | `GlassButtonGroup`, `GlassSegmentedButtons` | connected（相连共享胶囊）或 standard（带间隔）；单选 / 多选；Segmented 为连接式单选 |
+| 6 | ButtonGroups | `GlassButtonGroup`, `GlassSegmentedButtons` | connected（间距 2dp、内角 8dp，选中项变全圆角胶囊）或 standard（间距 12dp）；单选 / 多选；Segmented 为连接式单选 |
 | 7 | Card | `GlassCard`, `GlassDivider` | Filled / Elevated / Outlined 三变体；可选点击、分隔线 |
 | 8 | Carousel | `GlassCarousel` | 玻璃容器内 `HorizontalPager` + 指示点，可左右滑动 |
 | 9 | Checkboxes | `GlassCheckbox` | 选中路径按 M3E 空间弹簧逐段描出，果冻按压 |

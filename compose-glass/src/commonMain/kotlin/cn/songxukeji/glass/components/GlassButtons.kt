@@ -313,18 +313,27 @@ fun GlassButtonGroup(
         }
         onSelectedChange(next)
     }
+    val horizontalPadding = when (size) {
+        GlassComponentSize.Small -> 14.dp
+        GlassComponentSize.Medium -> 18.dp
+        GlassComponentSize.Large -> 22.dp
+    }
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (connected) 0.dp else 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (connected) 2.dp else 12.dp),
     ) {
         options.forEachIndexed { index, label ->
             val selected = index in selectedIndices
+            // 对齐 M3E：connected 组间距 2dp、内角 8dp（cornerValueSmall）；
+            // 选中项变为全圆角胶囊（connectedButtonCheckedShape = cornerFull）。
             val shape = if (!connected) {
                 RoundedCornerShape(50)
+            } else if (selected) {
+                RoundedCornerShape(50)
             } else {
-                val start = if (index == 0) height / 2 else 6.dp
-                val end = if (index == options.lastIndex) height / 2 else 6.dp
+                val start = if (index == 0) height / 2 else 8.dp
+                val end = if (index == options.lastIndex) height / 2 else 8.dp
                 RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end)
             }
             GlassSurface(
@@ -341,6 +350,7 @@ fun GlassButtonGroup(
                     if (selected) deep.ink else palette.ink,
                     fontSize = size.buttonFont(),
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = horizontalPadding),
                 )
             }
         }
