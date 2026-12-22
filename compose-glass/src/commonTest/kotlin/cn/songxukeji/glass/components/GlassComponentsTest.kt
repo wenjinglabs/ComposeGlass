@@ -72,6 +72,15 @@ class GlassComponentsTest {
     }
 
     @Test
+    fun defaultDatePickerLabelsAreEnglishAndZeroPadded() {
+        assertEquals(listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), glassDefaultWeekdays)
+        assertEquals("2026-12", glassDefaultMonthTitle(2026, 12))
+        assertEquals("2026-01", glassDefaultMonthTitle(2026, 1))
+        assertEquals("Selected: 2026-12-19", glassDefaultSelectedLabel(2026, 12, 19))
+        assertEquals("Selected: 2024-02-29", glassDefaultSelectedLabel(2024, 2, 29))
+    }
+
+    @Test
     fun compactControlStylesAvoidHeavyBackdropEffects() {
         val base = GlassStyle.Regular.copy(
             frostRadius = 10.dp,

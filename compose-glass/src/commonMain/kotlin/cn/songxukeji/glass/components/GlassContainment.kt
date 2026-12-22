@@ -1,6 +1,7 @@
 package cn.songxukeji.glass.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -37,6 +38,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import cn.songxukeji.glass.GlassBackdrop
 import cn.songxukeji.glass.GlassJelly
 import cn.songxukeji.glass.GlassMotion
@@ -188,7 +191,15 @@ fun GlassCarousel(
     }
 }
 
-/** 模态底部抽屉：遮罩 + 从底部滑入的玻璃面板（Firm 弹簧），顶部有拖拽把手。 */
+/**
+ * 模态底部抽屉：独立 [Dialog] 窗口层（`usePlatformDefaultWidth = false`）。
+ *
+ * - 任意位置调用均可全屏覆盖，不再占用父布局空间，也无需调用方手动放到根 `Box`。
+ * - 支持系统返回键 / 遮罩点击关闭；仅在 `visible = true` 或退场动画未结束时挂载。
+ * - 保留 Firm 弹簧滑入、`expressiveFastSpatial` 滑出与顶部拖拽把手外观。
+ * - 玻璃面板继续使用传入的 [backdrop]；若平台在独立窗口上无法采样主窗口内容，
+ *   Dialog 的遮罩与海盐渐变/亮边仍会保持面板清晰可读且不崩溃。
+ */
 @Composable
 fun GlassBottomSheet(
     visible: Boolean,
@@ -199,47 +210,71 @@ fun GlassBottomSheet(
     style: GlassStyle = GlassTheme.style,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(modifier.fillMaxSize()) {
-        AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.32f))
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismissRequest),
-            )
-        }
-        AnimatedVisibility(
-            visible = visible,
-            enter = slideInVertically(animationSpec = glassMotionSpec(GlassJelly.firm<IntOffset>())) { it },
-            exit = slideOutVertically(animationSpec = glassMotionSpec(GlassMotion.expressiveFastSpatial())) { it },
-            modifier = Modifier.align(Alignment.BottomCenter),
+    val scrimState = remember { MutableTransitionState(false) }
+    val panelState = remember { MutableTransitionState(false) }
+    scrimState.targetState = visible
+    panelState.targetState = visible
+    if (scrimState.currentState || scrimState.targetState || panelState.currentState || panelState.targetState) {
+        Dialog(
+            onDismissRequest = onDismissRequest,
+            properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
-            GlassSurface(
-                backdrop = backdrop,
-                modifier = Modifier.fillMaxWidth(),
-                style = style.cardSurface().copy(tintDensity = 0.42f, shadowRadius = 22.dp, shadowAlpha = 0.24f),
-                palette = palette,
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
-                        .padding(horizontal = 18.dp)
-                        .padding(top = 10.dp, bottom = 22.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+            Box(modifier.fillMaxSize()) {
+                AnimatedVisibility(
+                    visibleState = scrimState,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
                 ) {
-                    Box(Modifier.width(36.dp).height(4.dp).clip(RoundedCornerShape(50)).background(palette.ink.copy(alpha = 0.24f)))
-                    Spacer(Modifier.height(14.dp))
-                    Column(Modifier.fillMaxWidth(), content = content)
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.32f))
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismissRequest),
+                    )
+                }
+                AnimatedVisibility(
+                    visibleState = panelState,
+                    enter = slideInVertically(animationSpec = glassMotionSpec(GlassJelly.firm<IntOffset>())) { it },
+                    exit = slideOutVertically(animationSpec = glassMotionSpec(GlassMotion.expressiveFastSpatial())) { it },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                ) {
+                    GlassSurface(
+                        backdrop = backdrop,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = style.cardSurface().copy(tintDensity = 0.42f, shadowRadius = 22.dp, shadowAlpha = 0.24f),
+                        palette = palette,
+                        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 0.dp, bottomEnd = 0.dp),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
+                                .padding(horizontal = 18.dp)
+                                .padding(top = 10.dp, bottom = 22.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Box(Modifier.width(36.dp).height(4.dp).clip(RoundedCornerShape(50)).background(palette.ink.copy(alpha = 0.24f)))
+                            Spacer(Modifier.height(14.dp))
+                            Column(Modifier.fillMaxWidth(), content = content)
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-/** 玻璃对话框：居中玻璃面板（scale .92→1 + fade 入场），标题/内容/操作按钮。 */
+/**
+ * 玻璃对话框：独立 [Dialog] 窗口层（`usePlatformDefaultWidth = false`），仅 `visible = true` 时挂载。
+ *
+ * - 不再占用父布局，无需调用方手动挂到根 `Box`；全屏居中显示玻璃卡片。
+ * - 点击遮罩或系统返回键触发 [onDismissRequest]。
+ * - [dismissOnConfirm] 为 `true`（默认）时，点击确认按钮会先调用 [onConfirm] 再调用 [onDismissRequest]；
+ *   为 `false` 时只调用 [onConfirm]，便于做校验后由调用方决定是否关闭。
+ * - 玻璃面板继续使用传入的 [backdrop]；在独立窗口无法跨窗口采样主窗口内容时，
+ *   Dialog 遮罩与海盐染色/亮边仍能保持清晰可读且不崩溃。
+ */
 @Composable
 fun GlassDialog(
     visible: Boolean,
@@ -247,32 +282,29 @@ fun GlassDialog(
     backdrop: GlassBackdrop,
     modifier: Modifier = Modifier,
     title: String? = null,
-    confirmText: String = "确定",
-    dismissText: String? = "取消",
+    confirmText: String = "Confirm",
+    dismissText: String? = "Cancel",
     onConfirm: () -> Unit = {},
+    dismissOnConfirm: Boolean = true,
     palette: GlassPalette = GlassTheme.palette,
     style: GlassStyle = GlassTheme.style,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(modifier.fillMaxSize()) {
-        AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
+    if (!visible) return
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Box(modifier.fillMaxSize()) {
             Box(
                 Modifier
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = 0.32f))
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismissRequest),
             )
-        }
-        AnimatedVisibility(
-            visible = visible,
-            enter = fadeIn(glassMotionSpec(GlassMotion.expressiveDefaultEffects())) +
-                androidx.compose.animation.scaleIn(glassMotionSpec(GlassMotion.expressiveDefaultSpatial()), initialScale = 0.92f),
-            exit = fadeOut(glassMotionSpec(GlassMotion.expressiveFastEffects())),
-            modifier = Modifier.align(Alignment.Center),
-        ) {
             GlassSurface(
                 backdrop = backdrop,
-                modifier = Modifier.padding(24.dp).fillMaxWidth(),
+                modifier = Modifier.align(Alignment.Center).padding(24.dp).fillMaxWidth(),
                 style = style.cardSurface().copy(cornerRadius = 28.dp, tintDensity = 0.44f, shadowRadius = 24.dp, shadowAlpha = 0.24f),
                 palette = palette,
                 shape = RoundedCornerShape(28.dp),
@@ -296,7 +328,7 @@ fun GlassDialog(
                             text = confirmText,
                             onClick = {
                                 onConfirm()
-                                onDismissRequest()
+                                if (dismissOnConfirm) onDismissRequest()
                             },
                             backdrop = backdrop,
                             variant = GlassButtonVariant.Filled,
@@ -310,7 +342,13 @@ fun GlassDialog(
     }
 }
 
-/** 模态侧边抽屉（SideSheet）：从右侧滑入的玻璃面板。 */
+/**
+ * 模态侧边抽屉（SideSheet）：独立 [Dialog] 窗口层（`usePlatformDefaultWidth = false`），从右侧滑入。
+ *
+ * - 任意位置调用均可全屏覆盖且不占父布局，无需手动放到根 `Box`；支持系统返回键 / 遮罩关闭。
+ * - 仅在 `visible = true` 或退场动画未结束时挂载，保留 Firm 弹簧入场与 fast spatial 退场。
+ * - 玻璃面板继续使用传入的 [backdrop]，跨窗口采样不可用时仍保持清晰可读且不崩溃。
+ */
 @Composable
 fun GlassSideSheet(
     visible: Boolean,
@@ -322,36 +360,51 @@ fun GlassSideSheet(
     style: GlassStyle = GlassTheme.style,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(modifier.fillMaxSize()) {
-        AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.32f))
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismissRequest),
-            )
-        }
-        AnimatedVisibility(
-            visible = visible,
-            enter = slideInHorizontally(animationSpec = glassMotionSpec(GlassJelly.firm<IntOffset>())) { it },
-            exit = slideOutHorizontally(animationSpec = glassMotionSpec(GlassMotion.expressiveFastSpatial())) { it },
-            modifier = Modifier.align(Alignment.CenterEnd),
+    val scrimState = remember { MutableTransitionState(false) }
+    val panelState = remember { MutableTransitionState(false) }
+    scrimState.targetState = visible
+    panelState.targetState = visible
+    if (scrimState.currentState || scrimState.targetState || panelState.currentState || panelState.targetState) {
+        Dialog(
+            onDismissRequest = onDismissRequest,
+            properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
-            GlassSurface(
-                backdrop = backdrop,
-                modifier = Modifier.width(sheetWidth).fillMaxSize().padding(8.dp),
-                style = style.cardSurface().copy(cornerRadius = 28.dp, tintDensity = 0.42f, shadowRadius = 22.dp, shadowAlpha = 0.24f),
-                palette = palette,
-                shape = RoundedCornerShape(28.dp),
-                contentAlignment = Alignment.TopStart,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
-                        .padding(18.dp),
-                    content = content,
-                )
+            Box(modifier.fillMaxSize()) {
+                AnimatedVisibility(
+                    visibleState = scrimState,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.32f))
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismissRequest),
+                    )
+                }
+                AnimatedVisibility(
+                    visibleState = panelState,
+                    enter = slideInHorizontally(animationSpec = glassMotionSpec(GlassJelly.firm<IntOffset>())) { it },
+                    exit = slideOutHorizontally(animationSpec = glassMotionSpec(GlassMotion.expressiveFastSpatial())) { it },
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                ) {
+                    GlassSurface(
+                        backdrop = backdrop,
+                        modifier = Modifier.width(sheetWidth).fillMaxSize().padding(8.dp),
+                        style = style.cardSurface().copy(cornerRadius = 28.dp, tintDensity = 0.42f, shadowRadius = 22.dp, shadowAlpha = 0.24f),
+                        palette = palette,
+                        shape = RoundedCornerShape(28.dp),
+                        contentAlignment = Alignment.TopStart,
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
+                                .padding(18.dp),
+                            content = content,
+                        )
+                    }
+                }
             }
         }
     }

@@ -35,6 +35,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -176,6 +180,7 @@ fun GlassNavigationBar(
         ) {
             items.forEachIndexed { index, item ->
                 val selected = index == selectedIndex
+                val isSelected = selected
                 val interaction = remember { MutableInteractionSource() }
                 val bg by animateColorAsState(
                     targetValue = if (selected) palette.ink.copy(alpha = 0.14f) else Color.Transparent,
@@ -190,6 +195,10 @@ fun GlassNavigationBar(
                         .clip(RoundedCornerShape(22.dp))
                         .background(bg)
                         .clickable(interactionSource = interaction, indication = null) { onSelect(index) }
+                        .semantics {
+                            this.role = Role.Tab
+                            this.selected = isSelected
+                        }
                         .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -233,6 +242,7 @@ fun GlassNavigationRail(
             header?.invoke()
             items.forEachIndexed { index, item ->
                 val selected = index == selectedIndex
+                val isSelected = selected
                 val interaction = remember { MutableInteractionSource() }
                 val bg by animateColorAsState(
                     targetValue = if (selected) palette.ink.copy(alpha = 0.14f) else Color.Transparent,
@@ -246,6 +256,10 @@ fun GlassNavigationRail(
                         .clip(RoundedCornerShape(18.dp))
                         .background(bg)
                         .clickable(interactionSource = interaction, indication = null) { onSelect(index) }
+                        .semantics {
+                            this.role = Role.Tab
+                            this.selected = isSelected
+                        }
                         .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -309,6 +323,7 @@ fun GlassNavigationDrawer(
                     header?.invoke()
                     items.forEachIndexed { index, item ->
                         val selected = index == selectedIndex
+                        val isSelected = selected
                         val interaction = remember { MutableInteractionSource() }
                         Row(
                             modifier = Modifier
@@ -319,6 +334,10 @@ fun GlassNavigationDrawer(
                                 .clickable(interactionSource = interaction, indication = null) {
                                     onSelect(index)
                                     onDismissRequest()
+                                }
+                                .semantics {
+                                    this.role = Role.Tab
+                                    this.selected = isSelected
                                 }
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -405,6 +424,7 @@ fun GlassTabs(
         ) {
             tabs.forEachIndexed { index, tab ->
                 val selected = index == selectedIndex
+                val isSelected = selected
                 val interaction = remember { MutableInteractionSource() }
                 val bg by animateColorAsState(
                     targetValue = if (selected && variant == GlassTabsVariant.Primary) deep.tint.copy(alpha = 0.9f) else Color.Transparent,
@@ -422,6 +442,10 @@ fun GlassTabs(
                         .clip(RoundedCornerShape(20.dp))
                         .background(bg)
                         .clickable(interactionSource = interaction, indication = null) { onSelect(index) }
+                        .semantics {
+                            this.role = Role.Tab
+                            this.selected = isSelected
+                        }
                         .padding(horizontal = 18.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {

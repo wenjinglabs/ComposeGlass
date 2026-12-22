@@ -1,6 +1,8 @@
 package cn.songxukeji.glass
 
 import cn.songxukeji.glass.internal.fallbackTint
+import cn.songxukeji.glass.internal.glassRimAlpha
+import cn.songxukeji.glass.internal.glassRimStrokeWidth
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -32,5 +34,14 @@ class FallbackSurfaceTest {
         val mid = fallbackTint(GlassStyle(tintDensity = 0.45f))
         assertTrue(mid.alpha > 0.22f && mid.alpha < 0.74f)
         assertTrue(mid.deepMix > 0.25f && mid.deepMix < 0.85f)
+    }
+
+    @Test
+    fun rimSpecIsSharedByFallbackAndShader() {
+        assertEquals(0.55f * 0.5f, glassRimAlpha(0.5f), 0.0001f)
+        assertEquals(0f, glassRimAlpha(-1f), 0.0001f)
+        assertEquals(0.55f, glassRimAlpha(2f), 0.0001f)
+        assertEquals((1.1f + 0.3f * 0.4f) * 2f, glassRimStrokeWidth(0.4f, 2f), 0.0001f)
+        assertEquals((1.1f + 0.3f) * 3f, glassRimStrokeWidth(2f, 3f), 0.0001f)
     }
 }

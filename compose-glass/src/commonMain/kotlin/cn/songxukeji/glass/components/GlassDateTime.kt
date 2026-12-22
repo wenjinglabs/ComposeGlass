@@ -25,6 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,6 +39,15 @@ import cn.songxukeji.glass.GlassPalette
 import cn.songxukeji.glass.GlassStyle
 import cn.songxukeji.glass.GlassTheme
 import cn.songxukeji.glass.glassMotionSpec
+
+internal val glassDefaultWeekdays: List<String> =
+    listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+internal fun glassDefaultMonthTitle(year: Int, month: Int): String =
+    "$year-${month.toString().padStart(2, '0')}"
+
+internal fun glassDefaultSelectedLabel(year: Int, month: Int, day: Int): String =
+    "Selected: $year-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
 
 internal fun glassDaysInMonth(year: Int, month: Int): Int = when (month) {
     1, 3, 5, 7, 8, 10, 12 -> 31
@@ -69,13 +82,17 @@ fun GlassDatePicker(
     onDateSelected: (year: Int, month: Int, day: Int) -> Unit = { _, _, _ -> },
     palette: GlassPalette = GlassTheme.palette,
     style: GlassStyle = GlassTheme.style,
+    weekdays: List<String> = glassDefaultWeekdays,
+    monthTitle: (year: Int, month: Int) -> String = { y, m -> glassDefaultMonthTitle(y, m) },
+    selectedLabel: (year: Int, month: Int, day: Int) -> String = { y, m, d -> glassDefaultSelectedLabel(y, m, d) },
+    previousMonthContentDescription: String = "Previous month",
+    nextMonthContentDescription: String = "Next month",
 ) {
     var year by remember { mutableIntStateOf(initialYear) }
     var month by remember { mutableIntStateOf(initialMonth) }
     var day by remember { mutableIntStateOf(initialDay) }
     val ink = palette.ink
     val deep = palette.deepPalette()
-    val weekdays = listOf("一", "二", "三", "四", "五", "六", "日")
 
     GlassSurface(
         backdrop = backdrop,
@@ -91,22 +108,39 @@ fun GlassDatePicker(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                MonthNavButton("‹", enabled = true, palette = palette, style = style, onClick = {
-                    if (month == 1) {
-                        month = 12
-                        year -= 1
-                    } else month -= 1
-                }, backdrop = backdrop)
-                GlassLabel("${year}年${month}月", ink, fontSize = 15, fontWeight = FontWeight.Bold)
-                MonthNavButton("›", enabled = true, palette = palette, style = style, onClick = {
-                    if (month == 12) {
-                        month = 1
-                        year += 1
-                    } else month += 1
-                }, backdrop = backdrop)
+                MonthNavButton(
+                    glyph = "‹",
+                    contentDescription = previousMonthContentDescription,
+                    enabled = true,
+                    palette = palette,
+                    style = style,
+                    onClick = {
+                        if (month == 1) {
+                            month = 12
+                            year -= 1
+                        } else month -= 1
+                    },
+                    backdrop = backdrop,
+                )
+                GlassLabel(monthTitle(year, month), ink, fontSize = 15, fontWeight = FontWeight.Bold)
+                MonthNavButton(
+                    glyph = "›",
+                    contentDescription = nextMonthContentDescription,
+                    enabled = true,
+                    palette = palette,
+                    style = style,
+                    onClick = {
+                        if (month == 12) {
+                            month = 1
+                            year += 1
+                        } else month += 1
+                    },
+                    backdrop = backdrop,
+                )
             }
             Row(Modifier.fillMaxWidth()) {
-                weekdays.forEach { label ->
+                for (col in 0 until 7) {
+                    val label = weekdays.getOrNull(col).orEmpty()
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         GlassLabel(label, ink.copy(alpha = 0.6f), fontSize = 11, fontWeight = FontWeight.SemiBold)
                     }
@@ -123,6 +157,7 @@ fun GlassDatePicker(
                         Box(Modifier.weight(1f).height(36.dp), contentAlignment = Alignment.Center) {
                             if (d in 1..days) {
                                 val selected = d == day
+                                val isSelected = selected
                                 val interaction = remember { MutableInteractionSource() }
                                 val labelColor = if (selected) deep.ink else ink
                                 Box(
@@ -136,9 +171,16 @@ fun GlassDatePicker(
                                             }
                                         )
                                         .clip(CircleShape)
-                                        .clickable(interactionSource = interaction, indication = null) {
+                                        .clickable(
+                                            interactionSource = interaction,
+                                            indication = null,
+                                            role = Role.Button,
+                                        ) {
                                             day = d
                                             onDateSelected(year, month, d)
+                                        }
+                                        .semantics {
+                                            this.selected = isSelected
                                         },
                                     contentAlignment = Alignment.Center,
                                 ) {
@@ -150,7 +192,7 @@ fun GlassDatePicker(
                 }
             }
             GlassLabel(
-                "已选：${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}",
+                selectedLabel(year, month, day),
                 ink.copy(alpha = 0.62f),
                 fontSize = 11,
                 fontWeight = FontWeight.Medium,
@@ -162,6 +204,7 @@ fun GlassDatePicker(
 @Composable
 private fun MonthNavButton(
     glyph: String,
+    contentDescription: String,
     enabled: Boolean,
     palette: GlassPalette,
     style: GlassStyle,
@@ -176,8 +219,16 @@ private fun MonthNavButton(
         shape = CircleShape,
         enabled = enabled,
         onClick = onClick,
+        role = Role.Button,
+        contentDescription = contentDescription,
     ) {
-        androidx.compose.material3.Text(glyph, color = palette.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        androidx.compose.material3.Text(
+            glyph,
+            color = palette.ink,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
     }
 }
 
@@ -191,6 +242,10 @@ fun GlassTimePicker(
     modifier: Modifier = Modifier,
     palette: GlassPalette = GlassTheme.palette,
     style: GlassStyle = GlassTheme.style,
+    hourIncreaseContentDescription: String = "Increase hour",
+    hourDecreaseContentDescription: String = "Decrease hour",
+    minuteIncreaseContentDescription: String = "Increase minute",
+    minuteDecreaseContentDescription: String = "Decrease minute",
 ) {
     val ink = palette.ink
     val h = ((hour % 24) + 24) % 24
@@ -215,6 +270,8 @@ fun GlassTimePicker(
                 backdrop = backdrop,
                 palette = palette,
                 style = style,
+                upContentDescription = hourIncreaseContentDescription,
+                downContentDescription = hourDecreaseContentDescription,
             )
             androidx.compose.material3.Text(":", color = ink, fontSize = 32.sp, fontWeight = FontWeight.Bold)
             TimeColumn(
@@ -224,6 +281,8 @@ fun GlassTimePicker(
                 backdrop = backdrop,
                 palette = palette,
                 style = style,
+                upContentDescription = minuteIncreaseContentDescription,
+                downContentDescription = minuteDecreaseContentDescription,
             )
         }
     }
@@ -237,9 +296,11 @@ private fun TimeColumn(
     backdrop: GlassBackdrop,
     palette: GlassPalette,
     style: GlassStyle,
+    upContentDescription: String,
+    downContentDescription: String,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        StepButton("+", backdrop, palette, style, onUp)
+        StepButton("+", backdrop, palette, style, onUp, upContentDescription)
         androidx.compose.material3.Text(
             text = value,
             color = palette.ink,
@@ -248,7 +309,7 @@ private fun TimeColumn(
             textAlign = TextAlign.Center,
             modifier = Modifier.width(52.dp),
         )
-        StepButton("−", backdrop, palette, style, onDown)
+        StepButton("−", backdrop, palette, style, onDown, downContentDescription)
     }
 }
 
@@ -259,6 +320,7 @@ private fun StepButton(
     palette: GlassPalette,
     style: GlassStyle,
     onClick: () -> Unit,
+    contentDescription: String,
 ) {
     GlassSurface(
         backdrop = backdrop,
@@ -267,7 +329,15 @@ private fun StepButton(
         palette = palette,
         shape = CircleShape,
         onClick = onClick,
+        role = Role.Button,
+        contentDescription = contentDescription,
     ) {
-        androidx.compose.material3.Text(glyph, color = palette.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        androidx.compose.material3.Text(
+            glyph,
+            color = palette.ink,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
     }
 }

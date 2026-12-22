@@ -236,12 +236,12 @@ internal fun DrawScope.drawSeaGlassSurface(
         drawRect(brush = ShaderBrush(shader.asComposeShader()))
     }
     // Tideglass / sea-glass 规范：静止的细亮边（随 shape 轮廓，不随指针移动）。
-    val rimAlpha = style.rimGlow.coerceIn(0f, 1f)
-    if (rimAlpha > 0f) {
+    val rimGlow = style.rimGlow.coerceIn(0f, 1f)
+    if (rimGlow > 0f) {
         drawPath(
             path = path,
-            color = palette.rim.copy(alpha = 0.55f * rimAlpha),
-            style = Stroke(width = (1.1f + 0.3f * style.coarseness.coerceIn(0f, 1f)) * density),
+            color = palette.rim.copy(alpha = glassRimAlpha(rimGlow)),
+            style = Stroke(width = glassRimStrokeWidth(style.coarseness, density)),
         )
     }
 }

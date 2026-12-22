@@ -30,7 +30,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -111,22 +118,26 @@ fun GlassButton(
     val padding = PaddingValues(horizontal = if (size == GlassComponentSize.Small) 14.dp else 20.dp)
     if (variant == GlassButtonVariant.Text) {
         GlassPlainPress(
-            modifier = modifier.height(height),
+            modifier = modifier,
+            visualModifier = Modifier.height(height),
             enabled = enabled,
             onClick = onClick,
+            role = Role.Button,
         ) {
             ButtonContent(text, contentColor, size, leadingIcon, trailingIcon, Modifier.padding(padding))
         }
     } else {
         GlassSurface(
             backdrop = backdrop,
-            modifier = modifier.height(height),
+            modifier = modifier,
+            visualModifier = Modifier.height(height),
             style = surfaceStyle,
             palette = surfacePalette,
             shape = shape,
             enabled = enabled,
             onClick = onClick,
             jelly = true,
+            role = Role.Button,
         ) {
             ButtonContent(text, contentColor, size, leadingIcon, trailingIcon, Modifier.padding(padding))
         }
@@ -186,12 +197,18 @@ fun GlassToggleButton(
     val contentColor = if (checked) deep.ink else palette.ink
     GlassSurface(
         backdrop = backdrop,
-        modifier = modifier.height(height),
+        modifier = modifier,
+        visualModifier = Modifier.height(height),
         style = surfaceStyle,
         palette = surfacePalette,
         shape = shape,
         enabled = enabled,
         onClick = { onCheckedChange(!checked) },
+        role = Role.Checkbox,
+        semanticsModifier = Modifier.semantics {
+            this.selected = checked
+            this.toggleableState = ToggleableState(checked)
+        },
     ) {
         ButtonContent(text, contentColor, size, leadingIcon, null, Modifier.padding(horizontal = 18.dp))
     }
@@ -210,24 +227,35 @@ fun GlassIconButton(
     enabled: Boolean = true,
     palette: GlassPalette = GlassTheme.palette,
     style: GlassStyle = GlassTheme.style,
+    contentDescription: String? = null,
 ) {
     val boxSize = size.iconButtonSize()
     val deep = palette.deepPalette()
     val filled = variant == GlassButtonVariant.Filled || variant == GlassButtonVariant.Elevated || selected
     val contentColor = if (filled) deep.ink else palette.ink
     if (variant == GlassButtonVariant.Text && !selected) {
-        GlassPlainPress(modifier = modifier.size(boxSize), enabled = enabled, onClick = onClick) {
+        GlassPlainPress(
+            modifier = modifier,
+            visualModifier = Modifier.size(boxSize),
+            enabled = enabled,
+            onClick = onClick,
+            role = Role.Button,
+            contentDescription = contentDescription,
+        ) {
             icon(contentColor)
         }
     } else {
         GlassSurface(
             backdrop = backdrop,
-            modifier = modifier.size(boxSize),
+            modifier = modifier,
+            visualModifier = Modifier.size(boxSize),
             style = if (filled) style.deepButton().copy(cornerRadius = boxSize / 2) else style.subtleSurface().copy(cornerRadius = boxSize / 2),
             palette = if (filled) deep else palette,
             shape = CircleShape,
             enabled = enabled,
             onClick = onClick,
+            role = Role.Button,
+            contentDescription = contentDescription,
         ) {
             icon(contentColor)
         }
@@ -247,6 +275,7 @@ fun GlassSplitButton(
     leadingIcon: (@Composable (Color) -> Unit)? = null,
     palette: GlassPalette = GlassTheme.palette,
     style: GlassStyle = GlassTheme.style,
+    menuContentDescription: String = "More options",
 ) {
     var expanded by remember { mutableStateOf(false) }
     val height = size.buttonHeight()
@@ -255,24 +284,27 @@ fun GlassSplitButton(
         Row(verticalAlignment = Alignment.CenterVertically) {
             GlassSurface(
                 backdrop = backdrop,
-                modifier = Modifier.height(height),
+                visualModifier = Modifier.height(height),
                 style = style.deepButton(),
                 palette = deep,
                 shape = RoundedCornerShape(topStart = height / 2, bottomStart = height / 2, topEnd = 8.dp, bottomEnd = 8.dp),
                 enabled = enabled,
                 onClick = onClick,
+                role = Role.Button,
             ) {
                 ButtonContent(label, deep.ink, size, leadingIcon, null, Modifier.padding(start = 18.dp, end = 14.dp))
             }
             Spacer(Modifier.width(2.dp))
             GlassSurface(
                 backdrop = backdrop,
-                modifier = Modifier.height(height).width(height),
+                visualModifier = Modifier.height(height).width(height),
                 style = style.deepButton(),
                 palette = deep,
                 shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = height / 2, bottomEnd = height / 2),
                 enabled = enabled,
                 onClick = { expanded = true },
+                role = Role.Button,
+                contentDescription = menuContentDescription,
             ) {
                 ChevronGlyph(deep.ink, up = expanded)
             }
@@ -323,13 +355,14 @@ fun GlassButtonGroup(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (connected) 2.dp else 12.dp),
     ) {
+        val itemRole = if (multiSelect) Role.Checkbox else Role.RadioButton
         options.forEachIndexed { index, label ->
-            val selected = index in selectedIndices
+            val isSelected = index in selectedIndices
             // 对齐 M3E：connected 组间距 2dp、内角 8dp（cornerValueSmall）；
             // 选中项变为全圆角胶囊（connectedButtonCheckedShape = cornerFull）。
             val shape = if (!connected) {
                 RoundedCornerShape(50)
-            } else if (selected) {
+            } else if (isSelected) {
                 RoundedCornerShape(50)
             } else {
                 val start = if (index == 0) height / 2 else 8.dp
@@ -338,18 +371,24 @@ fun GlassButtonGroup(
             }
             GlassSurface(
                 backdrop = backdrop,
-                modifier = Modifier.height(height),
-                style = if (selected) style.deepButton() else style.subtleSurface(),
-                palette = if (selected) deep else palette,
+                visualModifier = Modifier.height(height),
+                style = if (isSelected) style.deepButton() else style.subtleSurface(),
+                palette = if (isSelected) deep else palette,
                 shape = shape,
                 enabled = enabled,
                 onClick = { toggle(index) },
+                role = itemRole,
+                semanticsModifier = Modifier.semantics {
+                    this.selected = isSelected
+                    if (multiSelect) this.toggleableState = ToggleableState(isSelected)
+                },
+                expandTouchTarget = !connected,
             ) {
                 GlassLabel(
                     label,
-                    if (selected) deep.ink else palette.ink,
+                    if (isSelected) deep.ink else palette.ink,
                     fontSize = size.buttonFont(),
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                     modifier = Modifier.padding(horizontal = horizontalPadding),
                 )
             }
@@ -394,17 +433,21 @@ fun GlassFab(
     icon: @Composable (Color) -> Unit,
     palette: GlassPalette = GlassTheme.palette,
     style: GlassStyle = GlassTheme.style,
+    contentDescription: String? = null,
 ) {
     val boxSize = size.fabSize()
     val deep = palette.deepPalette()
     GlassSurface(
         backdrop = backdrop,
-        modifier = modifier.size(boxSize),
+        modifier = modifier,
+        visualModifier = Modifier.size(boxSize),
         style = style.deepButton().copy(cornerRadius = boxSize / 2, shadowRadius = 16.dp, shadowAlpha = 0.22f),
         palette = deep,
         shape = CircleShape,
         enabled = enabled,
         onClick = onClick,
+        role = Role.Button,
+        contentDescription = contentDescription,
     ) {
         icon(deep.ink)
     }
@@ -427,12 +470,14 @@ fun GlassExtendedFab(
     val deep = palette.deepPalette()
     GlassSurface(
         backdrop = backdrop,
-        modifier = modifier.height(height),
+        modifier = modifier,
+        visualModifier = Modifier.height(height),
         style = style.deepButton().copy(cornerRadius = height / 2, shadowRadius = 16.dp, shadowAlpha = 0.22f),
         palette = deep,
         shape = RoundedCornerShape(50),
         enabled = enabled,
         onClick = onClick,
+        role = Role.Button,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 18.dp),
@@ -464,6 +509,7 @@ fun GlassFabMenu(
     onExpandedChange: (Boolean) -> Unit = {},
     palette: GlassPalette = GlassTheme.palette,
     style: GlassStyle = GlassTheme.style,
+    toggleContentDescription: String = "Menu",
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 45f else 0f,
@@ -497,12 +543,13 @@ fun GlassFabMenu(
                             item.onClick()
                             onExpandedChange(false)
                         },
+                        role = Role.Button,
                     ) {
                         GlassLabel(item.label, palette.ink, fontSize = 13, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
                     }
                     GlassSurface(
                         backdrop = backdrop,
-                        modifier = Modifier.size(46.dp),
+                        visualModifier = Modifier.size(46.dp),
                         style = style.deepButton().copy(cornerRadius = 23.dp),
                         palette = deep,
                         shape = CircleShape,
@@ -510,6 +557,8 @@ fun GlassFabMenu(
                             item.onClick()
                             onExpandedChange(false)
                         },
+                        role = Role.Button,
+                        contentDescription = item.label,
                     ) {
                         item.icon(deep.ink)
                     }
@@ -518,11 +567,13 @@ fun GlassFabMenu(
         }
         GlassSurface(
             backdrop = backdrop,
-            modifier = Modifier.size(56.dp),
+            visualModifier = Modifier.size(56.dp),
             style = style.deepButton().copy(cornerRadius = 28.dp, shadowRadius = 18.dp, shadowAlpha = 0.24f),
             palette = deep,
             shape = CircleShape,
             onClick = { onExpandedChange(!expanded) },
+            role = Role.Button,
+            contentDescription = toggleContentDescription,
         ) {
             Box(Modifier.graphicsLayer { rotationZ = rotation }) {
                 PlusGlyph(deep.ink)
@@ -596,12 +647,13 @@ private fun ToolbarItemContent(
     val contentColor = if (item.selected) deep.ink else palette.ink.copy(alpha = if (item.enabled) 1f else 0.45f)
     GlassSurface(
         backdrop = backdrop,
-        modifier = Modifier.height(40.dp),
+        visualModifier = Modifier.height(40.dp),
         style = if (item.selected) style.deepButton().copy(cornerRadius = 20.dp) else style.subtleSurface().copy(cornerRadius = 20.dp, tintDensity = 0.08f, shadowAlpha = 0.05f),
         palette = if (item.selected) deep else palette,
         shape = RoundedCornerShape(20.dp),
         enabled = item.enabled,
         onClick = item.onClick,
+        role = Role.Button,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = if (item.label != null) 14.dp else 11.dp, vertical = 8.dp),
@@ -644,13 +696,13 @@ internal fun ChevronGlyph(color: Color, up: Boolean = false) {
 
 @Composable
 internal fun CheckGlyph(color: Color, strokeWidthFactor: Float = 0.12f) {
+    val path = remember { Path() }
     Canvas(Modifier.size(18.dp)) {
         val s = size.minDimension
-        val path = androidx.compose.ui.graphics.Path().apply {
-            moveTo(s * 0.2f, s * 0.52f)
-            lineTo(s * 0.42f, s * 0.74f)
-            lineTo(s * 0.82f, s * 0.28f)
-        }
-        drawPath(path, color, style = Stroke(width = s * strokeWidthFactor, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        path.reset()
+        path.moveTo(s * 0.2f, s * 0.52f)
+        path.lineTo(s * 0.42f, s * 0.74f)
+        path.lineTo(s * 0.82f, s * 0.28f)
+        drawPath(path, color, style = Stroke(width = s * strokeWidthFactor, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }

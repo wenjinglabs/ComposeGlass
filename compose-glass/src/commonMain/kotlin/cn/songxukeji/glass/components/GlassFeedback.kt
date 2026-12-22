@@ -133,6 +133,8 @@ fun GlassLinearProgressIndicator(
     } else {
         0f
     }
+    val trackWavePath = remember { Path() }
+    val activeWavePath = remember { Path() }
     Canvas(modifier.fillMaxWidth().height(if (wavy) 20.dp else 10.dp)) {
         val h = size.height
         val cy = center.y
@@ -140,32 +142,38 @@ fun GlassLinearProgressIndicator(
         val activeColor = palette.tintDeep
         val stroke = Stroke(width = h * if (wavy) 0.38f else 0.55f, cap = StrokeCap.Round)
         if (wavy) {
-            fun wavePath(startX: Float, endX: Float, amp: Float, shift: Float): Path {
-                val p = Path()
+            fun buildWavePath(target: Path, startX: Float, endX: Float, amp: Float, shift: Float) {
+                target.reset()
                 val wavelength = size.width * 0.22f
                 var x = startX
                 var first = true
                 while (x <= endX) {
                     val y = cy + sin((x / wavelength) * 2f * PI.toFloat() + shift) * amp
                     if (first) {
-                        p.moveTo(x, y)
+                        target.moveTo(x, y)
                         first = false
                     } else {
-                        p.lineTo(x, y)
+                        target.lineTo(x, y)
                     }
                     x += 2f
                 }
-                return p
             }
+            val amp = 3.2f.dp.toPx()
             if (progress == null) {
                 val start = ((phase * 1.4f) - 0.4f) * size.width
                 val end = start + size.width * 0.45f
-                drawPath(wavePath(0f, size.width, 3.2f.dp.toPx(), 0f), trackColor, style = stroke)
-                drawPath(wavePath(maxOf(0f, start), minOf(size.width, end), 3.2f.dp.toPx(), phase * 10f), activeColor, style = stroke)
+                buildWavePath(trackWavePath, 0f, size.width, amp, 0f)
+                drawPath(trackWavePath, trackColor, style = stroke)
+                buildWavePath(activeWavePath, maxOf(0f, start), minOf(size.width, end), amp, phase * 10f)
+                if (minOf(size.width, end) >= maxOf(0f, start)) {
+                    drawPath(activeWavePath, activeColor, style = stroke)
+                }
             } else {
                 val f = progress.coerceIn(0f, 1f)
-                drawPath(wavePath(0f, size.width, 3.2f.dp.toPx(), 0f), trackColor, style = stroke)
-                drawPath(wavePath(0f, size.width * f, 3.2f.dp.toPx(), 0f), activeColor, style = stroke)
+                buildWavePath(trackWavePath, 0f, size.width, amp, 0f)
+                drawPath(trackWavePath, trackColor, style = stroke)
+                buildWavePath(activeWavePath, 0f, size.width * f, amp, 0f)
+                drawPath(activeWavePath, activeColor, style = stroke)
             }
         } else {
             drawLine(trackColor, Offset(stroke.width / 2, cy), Offset(size.width - stroke.width / 2, cy), strokeWidth = stroke.width, cap = StrokeCap.Round)
@@ -207,6 +215,7 @@ fun GlassCircularProgressIndicator(
     } else {
         0f
     }
+    val wavyPath = remember { Path() }
     Canvas(modifier.size(44.dp)) {
         val strokeWidth = size.minDimension * 0.13f
         val radius = (size.minDimension - strokeWidth) / 2f
@@ -218,15 +227,15 @@ fun GlassCircularProgressIndicator(
         val sweep = fraction * 360f
         if (wavy) {
             val steps = 48
-            val path = Path()
+            wavyPath.reset()
             for (i in 0..steps) {
                 val a = ((startAngle + sweep * i / steps) * PI / 180f).toFloat()
                 val wobble = 1f + 0.07f * sin(a * 9f + rotation / 30f)
                 val x = center.x + cos(a) * radius * wobble
                 val y = center.y + sin(a) * radius * wobble
-                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                if (i == 0) wavyPath.moveTo(x, y) else wavyPath.lineTo(x, y)
             }
-            drawPath(path, activeColor, style = Stroke(width = strokeWidth * 1.2f, cap = StrokeCap.Round))
+            drawPath(wavyPath, activeColor, style = Stroke(width = strokeWidth * 1.2f, cap = StrokeCap.Round))
         } else {
             drawArc(
                 color = activeColor,

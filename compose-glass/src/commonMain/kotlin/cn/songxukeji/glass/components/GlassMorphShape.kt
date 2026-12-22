@@ -18,6 +18,8 @@ class GlassMorphShape(
     private val morph: Morph,
     private val progress: Float,
 ) : Shape {
+    private val path = Path()
+
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val t = progress.coerceIn(0f, 1f)
         val bounds = morph.calculateBounds()
@@ -29,7 +31,7 @@ class GlassMorphShape(
         fun px(x: Float) = (x - left) / width * size.width
         fun py(y: Float) = (y - top) / height * size.height
 
-        val path = Path()
+        path.reset()
         morph.asCubics(t).forEachIndexed { index, cubic ->
             if (index == 0) path.moveTo(px(cubic.anchor0X), py(cubic.anchor0Y))
             path.cubicTo(

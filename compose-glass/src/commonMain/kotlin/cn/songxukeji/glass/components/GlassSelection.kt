@@ -39,6 +39,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -83,6 +88,10 @@ fun GlassCheckbox(
         shape = RoundedCornerShape(8.dp),
         enabled = enabled,
         onClick = { onCheckedChange(!checked) },
+        role = Role.Checkbox,
+        semanticsModifier = Modifier.semantics {
+            this.toggleableState = ToggleableState(checked)
+        },
     ) {
         Canvas(Modifier.size(18.dp)) {
             val s = size.minDimension
@@ -128,6 +137,10 @@ fun GlassRadioButton(
         shape = CircleShape,
         enabled = enabled,
         onClick = onClick,
+        role = Role.RadioButton,
+        semanticsModifier = Modifier.semantics {
+            this.selected = selected
+        },
     ) {
         Box(
             Modifier
@@ -158,7 +171,6 @@ fun GlassSwitch(
         animationSpec = glassMotionSpec(GlassMotion.expressiveFastSpatial()),
         label = "switchFraction",
     )
-    val interaction = remember { MutableInteractionSource() }
     val trackTint by animateColorAsState(
         targetValue = if (checked) deep.tint.copy(alpha = 0.85f) else palette.ink.copy(alpha = 0.18f),
         animationSpec = glassMotionSpec(GlassMotion.expressiveDefaultEffects()),
@@ -166,15 +178,16 @@ fun GlassSwitch(
     )
     GlassSurface(
         backdrop = backdrop,
-        modifier = modifier
-            .width(54.dp)
-            .height(32.dp)
-            .glassJellyPress(interaction, pressedTint = palette.tint, shape = RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(interactionSource = interaction, indication = null, enabled = enabled) { onCheckedChange(!checked) },
+        modifier = modifier.width(54.dp).height(32.dp),
         style = style.subtleSurface().copy(cornerRadius = 16.dp, tintDensity = 0.12f, rimGlow = 0.8f),
         palette = palette,
         shape = RoundedCornerShape(16.dp),
+        enabled = enabled,
+        onClick = { onCheckedChange(!checked) },
+        role = Role.Switch,
+        semanticsModifier = Modifier.semantics {
+            this.toggleableState = ToggleableState(checked)
+        },
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(Modifier.fillMaxWidth().height(32.dp)) {

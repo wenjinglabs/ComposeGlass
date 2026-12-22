@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -21,6 +22,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -128,77 +133,144 @@ fun GlassStyle.subtleSurface(): GlassStyle = compactSurface().copy(
 
 internal fun Modifier.glassEnabled(enabled: Boolean): Modifier = this.alpha(if (enabled) 1f else 0.45f)
 
+private fun Modifier.withGlassSemantics(
+    role: Role?,
+    description: String?,
+    custom: Modifier,
+): Modifier {
+    val base = this.then(custom)
+    return if (role == null && description == null) {
+        base
+    } else {
+        base.semantics {
+            if (role != null) this.role = role
+            if (description != null) this.contentDescription = description
+        }
+    }
+}
+
 @Composable
 internal fun GlassSurface(
     backdrop: GlassBackdrop,
     modifier: Modifier = Modifier,
+    visualModifier: Modifier = Modifier,
     style: GlassStyle = GlassTheme.style.cardSurface(),
     palette: GlassPalette = GlassTheme.palette,
     shape: Shape = RoundedCornerShape(style.cornerRadius),
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     jelly: Boolean = true,
+    role: Role? = null,
+    contentDescription: String? = null,
+    semanticsModifier: Modifier = Modifier,
+    expandTouchTarget: Boolean = true,
     contentAlignment: Alignment = Alignment.Center,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val interactive = onClick != null && enabled
-    val pressModifier = if (interactive) {
-        Modifier
-            .then(
-                if (jelly) {
-                    Modifier.glassJellyPress(interaction, pressedTint = palette.tint, shape = shape)
-                } else {
-                    Modifier.glassPress(interaction)
-                }
-            )
-            .clip(shape)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick!!)
-    } else {
-        Modifier
+    val semanticsPart = Modifier.withGlassSemantics(role, contentDescription, semanticsModifier)
+    if (!interactive) {
+        Box(
+            modifier = modifier
+                .then(visualModifier)
+                .glassEnabled(enabled)
+                .then(semanticsPart)
+                .seaGlass(
+                    backdrop = backdrop,
+                    style = style,
+                    palette = palette,
+                    shape = shape,
+                )
+                .then(if (onClick != null && !enabled) Modifier.clip(shape) else Modifier),
+            contentAlignment = contentAlignment,
+            content = content,
+        )
+        return
     }
+    // 触控热区与视觉绘制拆成两层：外层透明 Box 只负责最小热区 / 点击 / 语义，
+    // 内层 Box 保留调用方的视觉尺寸与海盐玻璃绘制，避免 48dp 热区把胶囊撑高。
+    val touchTargetModifier = if (expandTouchTarget) Modifier.minimumInteractiveComponentSize() else Modifier
     Box(
-        modifier = modifier
-            .glassEnabled(enabled)
-            .then(pressModifier)
-            .seaGlass(
-                backdrop = backdrop,
-                style = style,
-                palette = palette,
-                shape = shape,
+        modifier = touchTargetModifier
+            .then(modifier)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                role = role,
+                onClick = onClick!!,
             )
-            .then(if (onClick != null && !enabled) Modifier.clip(shape) else Modifier),
-        contentAlignment = contentAlignment,
-        content = content,
-    )
+            .then(semanticsPart),
+        propagateMinConstraints = true,
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = visualModifier
+                .glassEnabled(enabled)
+                .then(
+                    if (jelly) {
+                        Modifier.glassJellyPress(interaction, pressedTint = palette.tint, shape = shape)
+                    } else {
+                        Modifier.glassPress(interaction)
+                    }
+                )
+                .clip(shape)
+                .seaGlass(
+                    backdrop = backdrop,
+                    style = style,
+                    palette = palette,
+                    shape = shape,
+                ),
+            contentAlignment = contentAlignment,
+            content = content,
+        )
+    }
 }
 
 /** 文字按钮类：无背景材质（Text 变体 / 图标按钮透明态）。 */
 @Composable
 internal fun GlassPlainPress(
     modifier: Modifier = Modifier,
+    visualModifier: Modifier = Modifier,
     enabled: Boolean = true,
     onClick: () -> Unit,
+    role: Role? = null,
+    contentDescription: String? = null,
+    semanticsModifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.Center,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val semanticsPart = Modifier.withGlassSemantics(role, contentDescription, semanticsModifier)
+    if (!enabled) {
+        Box(
+            modifier = modifier
+                .then(visualModifier)
+                .glassEnabled(false)
+                .then(semanticsPart),
+            contentAlignment = contentAlignment,
+            content = content,
+        )
+        return
+    }
     Box(
-        modifier = modifier
-            .glassEnabled(enabled)
-            .then(
-                if (enabled) {
-                    Modifier
-                        .glassJellyPress(interaction)
-                        .clip(RoundedCornerShape(50))
-                        .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-                } else {
-                    Modifier
-                }
-            ),
-        contentAlignment = contentAlignment,
-        content = content,
-    )
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .then(modifier)
+            .clickable(interactionSource = interaction, indication = null, role = role, onClick = onClick)
+            .then(semanticsPart),
+        propagateMinConstraints = true,
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = visualModifier
+                .glassEnabled(true)
+                .glassJellyPress(interaction)
+                .clip(RoundedCornerShape(50)),
+            contentAlignment = contentAlignment,
+            content = content,
+        )
+    }
 }
 
 @Composable

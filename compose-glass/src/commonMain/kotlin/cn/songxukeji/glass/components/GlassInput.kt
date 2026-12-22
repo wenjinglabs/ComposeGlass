@@ -204,7 +204,7 @@ fun GlassSearchBar(
     onExpandedChange: (Boolean) -> Unit = {},
     suggestions: List<String> = emptyList(),
     onSuggestionClick: (String) -> Unit = {},
-    placeholder: String = "搜索",
+    placeholder: String = "Search",
     palette: GlassPalette = GlassTheme.palette,
     style: GlassStyle = GlassTheme.style,
 ) {
@@ -246,7 +246,12 @@ fun GlassSearchBar(
                         )
                     }
                     if (query.isNotEmpty()) {
-                        GlassPlainPress(modifier = Modifier.size(26.dp), onClick = { onQueryChange("") }) {
+                        GlassPlainPress(
+                            modifier = Modifier.size(26.dp),
+                            onClick = { onQueryChange("") },
+                            role = androidx.compose.ui.semantics.Role.Button,
+                            contentDescription = "Clear search",
+                        ) {
                             CloseGlyph(ink)
                         }
                     }

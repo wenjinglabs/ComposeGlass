@@ -10,6 +10,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -108,6 +110,7 @@ import kotlinx.coroutines.delay
 /**
  * 对照官方 Compose Material 3 Catalog 的 41 个组件分类，逐个演示 Glass* 组件。
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GlassComponentCatalog(onBack: () -> Unit) {
     val backdrop = rememberGlassBackdrop()
@@ -249,7 +252,10 @@ fun GlassComponentCatalog(onBack: () -> Unit) {
             item(key = "catalog-5") {
                 Demo(backdrop, "5 · Buttons · GlassButton（5 变体 × 3 尺寸）") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
                             GlassButton("Filled", {}, backdrop, variant = GlassButtonVariant.Filled, size = GlassComponentSize.Small)
                             GlassButton("Tonal", {}, backdrop, variant = GlassButtonVariant.Tonal, size = GlassComponentSize.Small)
                             GlassButton("Elevated", {}, backdrop, variant = GlassButtonVariant.Elevated, size = GlassComponentSize.Small)
@@ -325,9 +331,19 @@ fun GlassComponentCatalog(onBack: () -> Unit) {
             }
             item(key = "catalog-11") {
                 Demo(backdrop, "11 · DatePickers · GlassDatePicker（$dateText）") {
-                    GlassDatePicker(backdrop = backdrop, onDateSelected = { y, m, d ->
-                        dateText = "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
-                    })
+                    GlassDatePicker(
+                        backdrop = backdrop,
+                        weekdays = listOf("一", "二", "三", "四", "五", "六", "日"),
+                        monthTitle = { y, m -> "${y}年${m}月" },
+                        selectedLabel = { y, m, d ->
+                            "已选：$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
+                        },
+                        previousMonthContentDescription = "上个月",
+                        nextMonthContentDescription = "下个月",
+                        onDateSelected = { y, m, d ->
+                            dateText = "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
+                        },
+                    )
                 }
             }
             item(key = "catalog-12") {
@@ -544,6 +560,7 @@ fun GlassComponentCatalog(onBack: () -> Unit) {
                         backdrop = backdrop,
                         expanded = searchExpanded,
                         onExpandedChange = { searchExpanded = it },
+                        placeholder = "搜索",
                         suggestions = listOf("海沫薄荷", "钴潮", "海滩琥珀", "海藻森林"),
                     )
                 }
@@ -611,7 +628,16 @@ fun GlassComponentCatalog(onBack: () -> Unit) {
             }
             item(key = "catalog-37") {
                 Demo(backdrop, "37 · TimePickers · GlassTimePicker") {
-                    GlassTimePicker(hour = hour, minute = minute, onTimeChange = { h, m -> hour = h; minute = m }, backdrop = backdrop)
+                    GlassTimePicker(
+                        hour = hour,
+                        minute = minute,
+                        onTimeChange = { h, m -> hour = h; minute = m },
+                        backdrop = backdrop,
+                        hourIncreaseContentDescription = "增加小时",
+                        hourDecreaseContentDescription = "减少小时",
+                        minuteIncreaseContentDescription = "增加分钟",
+                        minuteDecreaseContentDescription = "减少分钟",
+                    )
                 }
             }
             item(key = "catalog-38") {
@@ -680,7 +706,7 @@ fun GlassComponentCatalog(onBack: () -> Unit) {
             confirmText = "应用",
             dismissText = "取消",
         ) {
-            Text("M3E 形变入场（scale .92→1 + fade），点击遮罩关闭。", color = ink.copy(alpha = 0.74f), fontSize = 12.sp)
+            Text("独立 Dialog 窗口层：居中玻璃卡片，点击遮罩或按系统返回键关闭。", color = ink.copy(alpha = 0.74f), fontSize = 12.sp)
         }
         GlassNavigationDrawer(
             expanded = drawerOpen,

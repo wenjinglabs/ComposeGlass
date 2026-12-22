@@ -44,7 +44,7 @@ fun Modifier.seaGlass(
         style.shadowAlpha <= 0f
     val shader = if (lightweight) null else rememberSeaGlassSurfaceShader()
     val drawCache = remember { SeaGlassDrawCache() }
-    return remember(this, backdrop, style, palette, shape, forceFallback, shader, drawCache, lightweight) {
+    val effectModifier = remember(backdrop, style, palette, shape, forceFallback, shader, drawCache, lightweight) {
         val lensSupported = !forceFallback && style.tumble <= 0f && shape.supportsBackdropLens()
         val effectiveShape =
             if (style.tumble > 0f && shape.supportsBackdropLens()) {
@@ -54,63 +54,70 @@ fun Modifier.seaGlass(
             }
         val shadowAlpha = style.shadowAlpha.coerceIn(0f, 1f)
         if (lightweight) {
-            return@remember this.drawBehind {
-                drawFallbackSurface(style = style, palette = palette, shape = effectiveShape)
+            Modifier.drawBehind {
+                drawFallbackSurface(style = style, palette = palette, shape = effectiveShape, cache = drawCache)
             }
-        }
-        this.drawBackdrop(
-            backdrop = backdrop,
-            shape = { effectiveShape },
-            effects = {
-                val frost = style.frostRadius.toPx().coerceAtLeast(0f)
-                if (frost > 0f) {
-                    blur(frost, TileMode.Clamp)
-                }
-                val saturation = style.saturation.coerceAtLeast(0f)
-                if (style.brightness != 0f || saturation != 1f) {
-                    colorControls(
-                        brightness = style.brightness,
-                        contrast = 1f,
-                        saturation = saturation,
-                    )
-                }
-                if (lensSupported) {
-                    val refractionHeight = style.refractionHeight.toPx().coerceAtLeast(0f)
-                    val refractionAmount = style.refractionAmount.toPx().coerceAtLeast(0f)
-                    if (refractionHeight > 0f && refractionAmount > 0f) {
-                        lens(
-                            refractionHeight = refractionHeight,
-                            refractionAmount = refractionAmount,
-                            depthEffect = false,
-                            chromaticAberration = style.chromaticAberration,
+        } else {
+            Modifier.drawBackdrop(
+                backdrop = backdrop,
+                shape = { effectiveShape },
+                effects = {
+                    val frost = style.frostRadius.toPx().coerceAtLeast(0f)
+                    if (frost > 0f) {
+                        blur(frost, TileMode.Clamp)
+                    }
+                    val saturation = style.saturation.coerceAtLeast(0f)
+                    if (style.brightness != 0f || saturation != 1f) {
+                        colorControls(
+                            brightness = style.brightness,
+                            contrast = 1f,
+                            saturation = saturation,
                         )
                     }
-                }
-            },
-            highlight = null,
-            shadow = if (shadowAlpha > 0f && style.shadowRadius > 0.dp) {
-                {
-                    Shadow(
-                        radius = style.shadowRadius,
-                        color = Color.Black.copy(alpha = shadowAlpha),
-                    )
-                }
-            } else {
-                null
-            },
-            onDrawSurface = {
-                if (forceFallback || shader == null) {
-                    drawFallbackSurface(style = style, palette = palette, shape = effectiveShape)
+                    if (lensSupported) {
+                        val refractionHeight = style.refractionHeight.toPx().coerceAtLeast(0f)
+                        val refractionAmount = style.refractionAmount.toPx().coerceAtLeast(0f)
+                        if (refractionHeight > 0f && refractionAmount > 0f) {
+                            lens(
+                                refractionHeight = refractionHeight,
+                                refractionAmount = refractionAmount,
+                                depthEffect = false,
+                                chromaticAberration = style.chromaticAberration,
+                            )
+                        }
+                    }
+                },
+                highlight = null,
+                shadow = if (shadowAlpha > 0f && style.shadowRadius > 0.dp) {
+                    {
+                        Shadow(
+                            radius = style.shadowRadius,
+                            color = Color.Black.copy(alpha = shadowAlpha),
+                        )
+                    }
                 } else {
-                    drawSeaGlassSurface(
-                        shader = shader,
-                        style = style,
-                        palette = palette,
-                        shape = effectiveShape,
-                        cache = drawCache,
-                    )
-                }
-            },
-        )
+                    null
+                },
+                onDrawSurface = {
+                    if (forceFallback || shader == null) {
+                        drawFallbackSurface(
+                            style = style,
+                            palette = palette,
+                            shape = effectiveShape,
+                            cache = drawCache,
+                        )
+                    } else {
+                        drawSeaGlassSurface(
+                            shader = shader,
+                            style = style,
+                            palette = palette,
+                            shape = effectiveShape,
+                            cache = drawCache,
+                        )
+                    }
+                },
+            )
+        }
     }
+    return this.then(effectModifier)
 }
